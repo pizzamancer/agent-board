@@ -23,7 +23,7 @@
     "@modelcontextprotocol/sdk": "^1.12.0",
     "better-sqlite3": "^11.9.1",
     "express": "^4.21.2",
-    "openai": "^4.98.0",
+    "openai": "^7.74.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
