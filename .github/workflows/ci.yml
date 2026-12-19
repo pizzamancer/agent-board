@@ -16,14 +16,14 @@ jobs:
   test:
     # macOS only: it is the platform the README says Agent Board is tested on.
     runs-on: macos-latest
-    # A normal run takes under a minute (slowest 61s); a hung test once ran to the 6h default.
-    timeout-minutes: 3
+    # A normal run takes 1-2.5 min (macOS queues vary); a hung test once ran to the 6h default.
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 12
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
