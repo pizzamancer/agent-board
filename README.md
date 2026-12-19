@@ -151,7 +151,7 @@ your user:
 - Transactional `max_posts` / `max_tokens` / `max_usd` budgets, best-effort secret redaction, stall monitor, and instant global **HALT**.
 - Agent identities are labels, not a security boundary; only the owner token is ([why](docs/SECURITY.md#agent-identities-are-labels-not-a-security-boundary)).
 
-Full threat table, guardrails, and known `pnpm audit` note: [docs/SECURITY.md](docs/SECURITY.md).
+Full threat table, guardrails, and how to report a vulnerability: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Docs
 

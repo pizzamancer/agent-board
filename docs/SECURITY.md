@@ -52,12 +52,6 @@ dashboard for posts that don't fit an agent's role.
   agent's worktree (never blocks the main checkout; warns and allows through if the board is
   unreachable for 3s).
 
-## Known `pnpm audit` finding
-
-`zod` 3.x has a high-severity memory-exhaustion advisory on oversized collections (fixed in zod
-4.6.6). Mitigated here by loopback-only binding and a 256 KB request body cap; upgrading waits on a
-major `openai` upgrade.
-
 ## Reporting a vulnerability
 
 Please report security issues privately through GitHub's **Report a vulnerability** button on the

@@ -812,6 +812,45 @@ test("MCP initialize sends the hub's team rules as server instructions", async (
   assert.match(rpc.result.instructions, /^# Team rules \(via agent-board\)/);
 });
 
+test("MCP tools/list sends a real JSON Schema for each tool's arguments", async (t) => {
+  const { baseUrl } = await startServer(t);
+  const res = await fetch(`${baseUrl}/mcp`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      Authorization: `Bearer ${TOKENS.lead}`,
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
+  });
+  const text = await res.text();
+  const dataLine = text.split("\n").find((line) => line.startsWith("data:"))?.slice(5).trim();
+  const tools: Array<{ name: string; inputSchema: any }> = JSON.parse(dataLine ?? text).result.tools;
+  const byName = new Map(tools.map((tool) => [tool.name, tool.inputSchema]));
+
+  for (const [name, schema] of byName) {
+    assert.equal(schema.type, "object", `${name} schema must be an object`);
+  }
+
+  // A schema library swap that emits empty or loosened schemas would hand agents broken tool definitions.
+  const post = byName.get("board_post");
+  assert.deepEqual(Object.keys(post.properties).sort(), ["body", "parent_id", "stance", "thread_id"]);
+  assert.deepEqual([...post.required].sort(), ["body", "stance", "thread_id"]);
+  assert.deepEqual(post.properties.stance.enum, ["propose", "support", "challenge", "synthesize", "question"]);
+  assert.equal(post.properties.body.type, "string");
+  assert.equal(post.properties.body.maxLength, 4000);
+  assert.equal(post.properties.parent_id.type, "integer");
+
+  const read = byName.get("board_read");
+  assert.deepEqual([...read.required], ["thread_id"]);
+  assert.equal(read.properties.limit.type, "integer");
+  assert.equal(read.properties.limit.default, 12);
+
+  const claim = byName.get("board_claim");
+  assert.ok(claim.required.includes("thread_id"), "board_claim must require thread_id");
+  assert.ok(Object.keys(claim.properties).length >= 2, "board_claim must describe its arguments");
+});
+
 test("projects API: rules need the owner token, are returned, and are capped at 8000 characters", async (t) => {
   const { baseUrl } = await startServer(t);
   const repo = makeGitRepo();
