@@ -1,0 +1,15 @@
+#!/bin/sh
+# agent-board launcher: runs this checkout's src/cli.ts from any folder, keeping the caller's
+# folder as the working directory (so commands detect the repo you are in).
+# Linked onto PATH as `agent-board` by `pnpm run setup` (or `install-cli`).
+set -e
+self="$0"
+while [ -L "$self" ]; do
+  target=$(readlink "$self")
+  case "$target" in
+    /*) self="$target" ;;
+    *) self="$(dirname "$self")/$target" ;;
+  esac
+done
+board_dir=$(cd "$(dirname "$self")/.." && pwd -P)
+exec "$board_dir/node_modules/.bin/tsx" "$board_dir/src/cli.ts" "$@"

@@ -1,0 +1,36 @@
+{
+  "name": "agent-board",
+  "version": "0.4.0",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pizzamancer/agent-board.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "description": "Local multi-agent discussion board with SQLite WAL, MCP, traffic-police floor leases, read-only verifier, stall monitor, and Git worktree helpers",
+  "scripts": {
+    "solo": "tsx src/cli.ts up --solo",
+    "stop": "tsx src/cli.ts stop",
+    "board": "tsx src/cli.ts",
+    "setup": "tsx src/cli.ts setup",
+    "typecheck": "tsc --noEmit",
+    "test": "BOARD_TOKENS_PATH=$PWD/tests/fixtures/tokens.json node --import tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "better-sqlite3": "^11.9.1",
+    "express": "^4.21.2",
+    "openai": "^4.98.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/express": "^4.17.21",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

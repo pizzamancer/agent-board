@@ -1,0 +1,72 @@
+{
+  "port": 4787,
+  "boardUrl": "http://127.0.0.1:4787",
+  "dbPath": "~/.agent-board/board.db",
+  "coordinator": {
+    "model": "gemini/gemini-3.5-flash-lite",
+    "baseUrl": "http://127.0.0.1:4000/v1",
+    "apiKeyEnv": "LITELLM_API_KEY",
+    "leaseTtlSec": 60
+  },
+  "compactor": {
+    "model": "gemini/gemini-3.5-flash-lite",
+    "baseUrl": "http://127.0.0.1:4000/v1",
+    "apiKeyEnv": "LITELLM_API_KEY",
+    "compactEvery": 8
+  },
+  "verifier": {
+    "model": "openai/gpt-6.2-astra",
+    "baseUrl": "http://127.0.0.1:4000/v1",
+    "apiKeyEnv": "LITELLM_API_KEY",
+    "allowedWorktreeRoots": [],
+    "allowedCommands": [
+      ["npx", "tsc", "--noEmit"],
+      ["npm", "test"],
+      ["pnpm", "test"]
+    ],
+    "commandTimeoutMs": 60000,
+    "maxDiffChars": 14000
+  },
+  "monitor": {
+    "enabled": true,
+    "stallSec": 900,
+    "reviewStallSec": 600,
+    "checkIntervalSec": 15
+  },
+  "coders": [
+    { "id": "claude-code", "client": "claude" },
+    { "id": "antigravity", "client": "antigravity" }
+  ],
+  "workers": [
+    {
+      "id": "claude-arch",
+      "model": "anthropic/claude-sonnet-5-5",
+      "baseUrl": "http://127.0.0.1:4000/v1",
+      "apiKeyEnv": "LITELLM_API_KEY",
+      "role": "Systems architect: simplicity, data integrity, failure modes",
+      "persona": "Pragmatic systems architect. Challenge unstated assumptions and keep replies under 160 words.",
+      "mode": "auto",
+      "maxOutputTokens": 600
+    },
+    {
+      "id": "gpt-critic",
+      "model": "openai/gpt-6.2-astra",
+      "baseUrl": "http://127.0.0.1:4000/v1",
+      "apiKeyEnv": "LITELLM_API_KEY",
+      "role": "Adversarial reviewer: concurrency bugs, edge cases, performance cliffs",
+      "persona": "Skeptical principal engineer. Spot race conditions, edge cases, and weak invariants. Under 160 words.",
+      "mode": "auto",
+      "maxOutputTokens": 600
+    },
+    {
+      "id": "local-sec",
+      "model": "qwen/qwen3-coder-next",
+      "baseUrl": "http://127.0.0.1:1234/v1",
+      "apiKeyEnv": "",
+      "role": "Security auditor: auth, injection, secret leaks (assign only when security-relevant)",
+      "persona": "Application security auditor. Flag injection vectors, auth flaws, and secret leakage. Under 140 words.",
+      "mode": "mention",
+      "maxOutputTokens": 500
+    }
+  ]
+}

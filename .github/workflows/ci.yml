@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Docs-only pushes skip CI: macOS minutes bill at 10x. templates/BOARD.md is
+    # re-included because the server loads it. Doc-link checks then run on the next code push.
+    paths: ['**', '!**.md', '!docs/**', 'templates/BOARD.md']
+  pull_request:
+    paths: ['**', '!**.md', '!docs/**', 'templates/BOARD.md']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # macOS only: it is the platform the README says Agent Board is tested on.
+    runs-on: macos-latest
+    # A normal run takes under a minute (slowest 61s); a hung test once ran to the 6h default.
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Git identity for tests that commit
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.invalid"
+          git config --global init.defaultBranch main
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test

@@ -1,0 +1,4747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<script data-theme-init>
+try {
+  var saved = localStorage.getItem("color-scheme");
+  if (saved === "light" || saved === "dark") {
+    document.querySelector('meta[name="color-scheme"]').content = saved;
+  }
+} catch (e) {}
+</script>
+<title>Agent Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+<style>
+  :root {
+    color-scheme: light dark;
+
+    /* Typography */
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Warm minimal palette — Light */
+    --bg-light: #faf9f6;
+    --sidebar-bg-light: #f3f1ec;
+    --panel-light: #ffffff;
+    --surface-subtle-light: #efede7;
+    --surface-hover-light: #e7e4dc;
+    --border-light: #e5e2da;
+    --border-strong-light: #d2cec3;
+    --text-light: #1f1e1b;
+    --text-secondary-light: #57534e;
+    --muted-light: #78716c;
+    --accent-light: #c85a32;
+    --accent-hover-light: #b04c27;
+    --accent-text-light: #ffffff;
+    --accent-soft-light: rgba(200, 90, 50, 0.10);
+    --accent-border-light: rgba(200, 90, 50, 0.34);
+
+    --ok-light: #1f7a44;
+    --ok-bg-light: #eaf6ee;
+    --ok-border-light: rgba(31, 122, 68, 0.30);
+    --warn-light: #9a5b07;
+    --warn-bg-light: #fef7e6;
+    --warn-border-light: rgba(154, 91, 7, 0.32);
+    --danger-light: #b91c1c;
+    --danger-bg-light: #fef0f0;
+    --danger-border-light: rgba(185, 28, 28, 0.30);
+    --info-light: #1d5fb8;
+    --info-bg-light: #eef4fc;
+    --info-border-light: rgba(29, 95, 184, 0.28);
+    --purple-light: #6d28d9;
+    --purple-bg-light: #f3effe;
+    --purple-border-light: rgba(109, 40, 217, 0.28);
+    --teal-light: #0f766e;
+    --teal-bg-light: #eaf7f6;
+    --teal-border-light: rgba(15, 118, 110, 0.30);
+    --orange-light: #c2410c;
+    --orange-bg-light: #fff3eb;
+    --orange-border-light: rgba(194, 65, 12, 0.30);
+    --code-bg-light: #f1efe9;
+    --code-block-bg-light: #f5f3ee;
+    --shadow-card-light: 0 1px 2px rgba(31, 30, 27, 0.04), 0 1px 1px rgba(31, 30, 27, 0.02);
+    --shadow-pop-light: 0 10px 28px rgba(31, 30, 27, 0.12), 0 2px 6px rgba(31, 30, 27, 0.06);
+    --backdrop-light: rgba(31, 30, 27, 0.35);
+    --scrollbar-thumb-light: #8a8479;
+    --scrollbar-track-light: transparent;
+
+    /* Warm minimal palette — Dark */
+    --bg-dark: #191817;
+    --sidebar-bg-dark: #141312;
+    --panel-dark: #21201e;
+    --surface-subtle-dark: #2a2825;
+    --surface-hover-dark: #33302c;
+    --border-dark: #2f2d29;
+    --border-strong-dark: #45423c;
+    --text-dark: #edeae4;
+    --text-secondary-dark: #b9b3a8;
+    --muted-dark: #948e84;
+    --accent-dark: #e07a52;
+    --accent-hover-dark: #ea8a64;
+    --accent-text-dark: #191817;
+    --accent-soft-dark: rgba(224, 122, 82, 0.15);
+    --accent-border-dark: rgba(224, 122, 82, 0.42);
+
+    --ok-dark: #4ade80;
+    --ok-bg-dark: rgba(74, 222, 128, 0.12);
+    --ok-border-dark: rgba(74, 222, 128, 0.32);
+    --warn-dark: #eab308;
+    --warn-bg-dark: rgba(234, 179, 8, 0.13);
+    --warn-border-dark: rgba(234, 179, 8, 0.35);
+    --danger-dark: #f87171;
+    --danger-bg-dark: rgba(248, 113, 113, 0.13);
+    --danger-border-dark: rgba(248, 113, 113, 0.35);
+    --info-dark: #60a5fa;
+    --info-bg-dark: rgba(96, 165, 250, 0.13);
+    --info-border-dark: rgba(96, 165, 250, 0.32);
+    --purple-dark: #c084fc;
+    --purple-bg-dark: rgba(192, 132, 252, 0.13);
+    --purple-border-dark: rgba(192, 132, 252, 0.32);
+    --teal-dark: #2dd4bf;
+    --teal-bg-dark: rgba(45, 212, 191, 0.13);
+    --teal-border-dark: rgba(45, 212, 191, 0.34);
+    --orange-dark: #fb923c;
+    --orange-bg-dark: rgba(251, 146, 60, 0.13);
+    --orange-border-dark: rgba(251, 146, 60, 0.35);
+    --code-bg-dark: #2a2825;
+    --code-block-bg-dark: #161514;
+    --shadow-card-dark: 0 1px 2px rgba(0, 0, 0, 0.22);
+    --shadow-pop-dark: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --backdrop-dark: rgba(8, 8, 7, 0.65);
+    --scrollbar-thumb-dark: #746f65;
+    --scrollbar-track-dark: transparent;
+
+    /* Active tokens — fallback defaults (light) */
+    --bg: var(--bg-light);
+    --sidebar-bg: var(--sidebar-bg-light);
+    --panel: var(--panel-light);
+    --surface-subtle: var(--surface-subtle-light);
+    --surface-hover: var(--surface-hover-light);
+    --border: var(--border-light);
+    --border-strong: var(--border-strong-light);
+    --text: var(--text-light);
+    --text-secondary: var(--text-secondary-light);
+    --muted: var(--muted-light);
+    --accent: var(--accent-light);
+    --accent-hover: var(--accent-hover-light);
+    --accent-text: var(--accent-text-light);
+    --accent-soft: var(--accent-soft-light);
+    --accent-border: var(--accent-border-light);
+    --ok: var(--ok-light);
+    --ok-bg: var(--ok-bg-light);
+    --ok-border: var(--ok-border-light);
+    --warn: var(--warn-light);
+    --warn-bg: var(--warn-bg-light);
+    --warn-border: var(--warn-border-light);
+    --danger: var(--danger-light);
+    --danger-bg: var(--danger-bg-light);
+    --danger-border: var(--danger-border-light);
+    --info: var(--info-light);
+    --info-bg: var(--info-bg-light);
+    --info-border: var(--info-border-light);
+    --purple: var(--purple-light);
+    --purple-bg: var(--purple-bg-light);
+    --purple-border: var(--purple-border-light);
+    --teal: var(--teal-light);
+    --teal-bg: var(--teal-bg-light);
+    --teal-border: var(--teal-border-light);
+    --orange: var(--orange-light);
+    --orange-bg: var(--orange-bg-light);
+    --orange-border: var(--orange-border-light);
+    --code-bg: var(--code-bg-light);
+    --code-block-bg: var(--code-block-bg-light);
+    --shadow-card: var(--shadow-card-light);
+    --shadow-pop: var(--shadow-pop-light);
+    --backdrop: var(--backdrop-light);
+    --scrollbar-thumb: var(--scrollbar-thumb-light);
+    --scrollbar-track: var(--scrollbar-track-light);
+
+    /* Fallback for browsers without light-dark() */
+    @media (prefers-color-scheme: dark) {
+      --bg: var(--bg-dark);
+      --sidebar-bg: var(--sidebar-bg-dark);
+      --panel: var(--panel-dark);
+      --surface-subtle: var(--surface-subtle-dark);
+      --surface-hover: var(--surface-hover-dark);
+      --border: var(--border-dark);
+      --border-strong: var(--border-strong-dark);
+      --text: var(--text-dark);
+      --text-secondary: var(--text-secondary-dark);
+      --muted: var(--muted-dark);
+      --accent: var(--accent-dark);
+      --accent-hover: var(--accent-hover-dark);
+      --accent-text: var(--accent-text-dark);
+      --accent-soft: var(--accent-soft-dark);
+      --accent-border: var(--accent-border-dark);
+      --ok: var(--ok-dark);
+      --ok-bg: var(--ok-bg-dark);
+      --ok-border: var(--ok-border-dark);
+      --warn: var(--warn-dark);
+      --warn-bg: var(--warn-bg-dark);
+      --warn-border: var(--warn-border-dark);
+      --danger: var(--danger-dark);
+      --danger-bg: var(--danger-bg-dark);
+      --danger-border: var(--danger-border-dark);
+      --info: var(--info-dark);
+      --info-bg: var(--info-bg-dark);
+      --info-border: var(--info-border-dark);
+      --purple: var(--purple-dark);
+      --purple-bg: var(--purple-bg-dark);
+      --purple-border: var(--purple-border-dark);
+      --teal: var(--teal-dark);
+      --teal-bg: var(--teal-bg-dark);
+      --teal-border: var(--teal-border-dark);
+      --orange: var(--orange-dark);
+      --orange-bg: var(--orange-bg-dark);
+      --orange-border: var(--orange-border-dark);
+      --code-bg: var(--code-bg-dark);
+      --code-block-bg: var(--code-block-bg-dark);
+      --shadow-card: var(--shadow-card-dark);
+      --shadow-pop: var(--shadow-pop-dark);
+      --backdrop: var(--backdrop-dark);
+      --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      --scrollbar-track: var(--scrollbar-track-dark);
+    }
+
+    /* Reflect <meta name="color-scheme"> override in CSS */
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --shadow-card: var(--shadow-card-dark);
+      --shadow-pop: var(--shadow-pop-dark);
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --shadow-card: var(--shadow-card-light);
+      --shadow-pop: var(--shadow-pop-light);
+    }
+
+    /* Modern light-dark() tokens automatically track computed color-scheme */
+    @supports (color: light-dark(white, black)) {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --sidebar-bg: light-dark(var(--sidebar-bg-light), var(--sidebar-bg-dark));
+      --panel: light-dark(var(--panel-light), var(--panel-dark));
+      --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+      --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+      --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+      --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+      --accent-border: light-dark(var(--accent-border-light), var(--accent-border-dark));
+      --ok: light-dark(var(--ok-light), var(--ok-dark));
+      --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+      --ok-border: light-dark(var(--ok-border-light), var(--ok-border-dark));
+      --warn: light-dark(var(--warn-light), var(--warn-dark));
+      --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+      --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+      --danger: light-dark(var(--danger-light), var(--danger-dark));
+      --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+      --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+      --info: light-dark(var(--info-light), var(--info-dark));
+      --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
+      --info-border: light-dark(var(--info-border-light), var(--info-border-dark));
+      --purple: light-dark(var(--purple-light), var(--purple-dark));
+      --purple-bg: light-dark(var(--purple-bg-light), var(--purple-bg-dark));
+      --purple-border: light-dark(var(--purple-border-light), var(--purple-border-dark));
+      --teal: light-dark(var(--teal-light), var(--teal-dark));
+      --teal-bg: light-dark(var(--teal-bg-light), var(--teal-bg-dark));
+      --teal-border: light-dark(var(--teal-border-light), var(--teal-border-dark));
+      --orange: light-dark(var(--orange-light), var(--orange-dark));
+      --orange-bg: light-dark(var(--orange-bg-light), var(--orange-bg-dark));
+      --orange-border: light-dark(var(--orange-border-light), var(--orange-border-dark));
+      --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+      --code-block-bg: light-dark(var(--code-block-bg-light), var(--code-block-bg-dark));
+      --backdrop: light-dark(var(--backdrop-light), var(--backdrop-dark));
+      --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+      --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+    }
+
+    accent-color: var(--accent);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    text-align: start;
+    overflow-wrap: break-word;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    display: grid;
+    grid-template-columns: 276px minmax(0, 1fr) 320px;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  body.inspector-collapsed {
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
+
+  body.inspector-collapsed #inspector {
+    display: none;
+  }
+
+  aside, main {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    aside, main, .fs-browser, .post-code-block {
+      scrollbar-width: auto;
+    }
+    aside::-webkit-scrollbar, main::-webkit-scrollbar, .fs-browser::-webkit-scrollbar, .post-code-block::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    aside::-webkit-scrollbar-thumb, main::-webkit-scrollbar-thumb, .fs-browser::-webkit-scrollbar-thumb, .post-code-block::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 99px;
+    }
+    aside::-webkit-scrollbar-track, main::-webkit-scrollbar-track, .fs-browser::-webkit-scrollbar-track, .post-code-block::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+  }
+
+  aside {
+    background: var(--sidebar-bg);
+    padding: 1rem 0.875rem;
+    border-right: 1px solid var(--border);
+  }
+
+  #inspector {
+    border-right: none;
+    border-left: 1px solid var(--border);
+    padding: 1.125rem 1rem;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: var(--bg);
+    min-width: 0;
+  }
+
+  .main-inner {
+    width: 100%;
+    max-width: 54rem;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 1.25rem 1.75rem 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Focus rings */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Headings */
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  h3 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  h3:first-child,
+  .inspector-sheet > h3:first-of-type {
+    margin-top: 0;
+  }
+
+  .inspector-drawer-header {
+    display: none;
+  }
+
+  .mobile-back-btn {
+    display: none;
+  }
+
+  /* Visually hidden utility */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Brand & top chrome */
+  .sidebar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .sidebar-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  /* Theme toggle — icon visibility driven by CSS color-scheme state */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3125rem;
+    min-width: 1.875rem;
+    min-block-size: 1.875rem;
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+    border-radius: 7px;
+  }
+  .theme-toggle:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .theme-toggle svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+  /* Default (light): show "switch to dark" moon, hide "switch to light" sun */
+  .theme-opt-light { display: none; }
+  .theme-opt-dark { display: inline-flex; align-items: center; }
+
+  @media (prefers-color-scheme: dark) {
+    .theme-opt-light { display: inline-flex; align-items: center; }
+    .theme-opt-dark { display: none; }
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+    display: inline-flex;
+    align-items: center;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-dark {
+    display: none;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-light {
+    display: none;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Buttons */
+  button {
+    font-family: inherit;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.375rem 0.6875rem;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  button.primary-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  button.primary-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  button.danger {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+
+  button.danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+  }
+
+  button.chip {
+    padding: 0.2rem 0.5625rem;
+    font-size: 0.75rem;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text-secondary);
+  }
+
+  button.chip:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Sidebar status bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+    padding: 0.375rem 0.5rem;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.6875rem;
+  }
+
+  .env-badge {
+    display: inline-block;
+    font-size: 0.625rem;
+    font-weight: 700;
+    padding: 0.125rem 0.375rem;
+    border-radius: 5px;
+    letter-spacing: 0.05em;
+    border: 1px solid transparent;
+  }
+
+  .env-stable {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok);
+  }
+
+  .env-dev {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+
+  .env-sandbox {
+    background: var(--info-bg);
+    border-color: var(--info-border);
+    color: var(--info);
+  }
+
+  .commit-badge {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted);
+    background: transparent;
+    padding: 0;
+  }
+
+  .sse-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+
+  .sse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    background: var(--warn);
+  }
+
+  .sse-live .sse-dot { background: var(--ok); }
+  .sse-connecting .sse-dot, .sse-reconnecting .sse-dot { background: var(--warn); }
+  .sse-disconnected .sse-dot { background: var(--danger); }
+
+  /* Sidebar actions & filter */
+  .sidebar-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4375rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-actions button {
+    padding: 0.4375rem 0.5rem;
+    font-size: 0.78125rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 0.375rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .filter-btn {
+    width: 100%;
+    text-align: left;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .filter-btn.active {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+
+  /* Project tree & thread items */
+  .project-group {
+    margin-bottom: 0.625rem;
+  }
+
+  .project-header {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1875rem 0.25rem;
+    border-radius: 7px;
+  }
+
+  .project-header:hover {
+    background: var(--surface-subtle);
+  }
+
+  .project-toggle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    background: none;
+    border: none;
+    padding: 0.25rem 0.25rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+
+  .project-toggle:hover {
+    background: transparent;
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .project-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .project-slug {
+    /* Shrinks long before the name does, so the name stays readable in a narrow sidebar. */
+    flex: 0 1000 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .project-chev {
+    font-size: 0.6875rem;
+    color: var(--muted);
+    width: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .project-actions {
+    display: flex;
+    gap: 0.1875rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    padding: 0.1875rem 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    min-width: 1.5rem;
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+  }
+
+  .icon-btn:hover:not(:disabled) {
+    background: var(--panel);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .project-threads {
+    padding-left: 0.625rem;
+    border-left: 1px solid var(--border);
+    margin-left: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .thread {
+    padding: 0.5625rem 0.6875rem;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-bottom: 0.25rem;
+    border: 1px solid transparent;
+    transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .thread:hover {
+    background: var(--surface-subtle);
+  }
+
+  .thread.active {
+    background: var(--panel);
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .thread.closed {
+    opacity: 0.58;
+  }
+
+  .thread.closed.active {
+    opacity: 0.86;
+  }
+
+  .thread-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.125rem;
+  }
+
+  .thread-slug {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .thread-topic-preview {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 0.1875rem;
+  }
+
+  .thread-stats {
+    font-size: 0.6875rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .closed-group {
+    margin-top: 0.375rem;
+  }
+
+  .closed-group summary {
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    user-select: none;
+  }
+
+  .closed-group summary:hover {
+    color: var(--text);
+    background: var(--surface-subtle);
+  }
+
+  /* Thread header */
+  #header {
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .thread-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .thread-header h2 {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .thread-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    flex-shrink: 0;
+  }
+
+  .header-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+    padding: 0.3125rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .header-icon-btn svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+    flex: none;
+  }
+
+  .header-icon-btn:hover:not(:disabled) {
+    color: var(--text);
+  }
+
+  .thread-status-btn {
+    flex-shrink: 0;
+    min-block-size: 2rem;
+    padding: 0.3125rem 0.625rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .inspector-toggle-btn[aria-pressed="false"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  @media (pointer: coarse) {
+    .header-icon-btn {
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+    }
+    .thread-status-btn {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  .meta {
+    font-size: 0.78125rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Badges & tag pills */
+  .badge {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    margin-left: 0.25rem;
+    color: var(--text-secondary);
+    vertical-align: baseline;
+  }
+
+  .project-pill {
+    font-size: 0.71875rem;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    margin-left: 0;
+    white-space: nowrap;
+  }
+
+  .needs-human-badge {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+    font-weight: 600;
+  }
+
+  .done-badge {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-weight: 600;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    margin-right: 0.375rem;
+    vertical-align: baseline;
+  }
+
+  .tag-plan, .tag-plan_review { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+  .tag-verified, .tag-approved { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .tag-changes_requested { background: var(--orange-bg); color: var(--orange); border-color: var(--orange-border); }
+  .tag-merged { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+  .tag-need_human, .tag-hold { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .tag-idea { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
+  .tag-ready_for_review { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+  .tag-progress { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .tag-cleaned { background: var(--surface-subtle); color: var(--muted); border-color: var(--border); }
+
+  /* Hold bar */
+  .hold-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn);
+    border-radius: 10px;
+    padding: 0.625rem 0.875rem;
+    margin-bottom: 0.875rem;
+    font-size: 0.8125rem;
+  }
+
+  .hold-bar[hidden] { display: none; }
+
+  .signin-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.875rem;
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+
+  .signin-banner[hidden] { display: none; }
+  #summaryHeading[hidden], #summaryCard[hidden] { display: none; }
+
+  .signin-banner code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .hold-countdown {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  /* Posts */
+  #posts {
+    flex: 1;
+    padding-bottom: 1rem;
+  }
+
+  .post {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9375rem 1.1875rem;
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.14s ease;
+  }
+
+  .post:hover {
+    border-color: var(--border-strong);
+  }
+
+  .post.coord { border-left: 3px solid var(--warn); }
+  .post.human { border-left: 3px solid var(--accent); }
+  .post.verifier { border-left: 3px solid var(--ok); }
+  .post.monitor { border-left: 3px solid var(--danger); }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.78125rem;
+  }
+
+  .post-meta strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .post-time {
+    margin-left: auto;
+    font-size: 0.71875rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-body {
+    white-space: pre-wrap;
+    line-height: 1.62;
+    font-size: 0.9375rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    max-width: 76ch;
+  }
+
+  .post-body .post-code-block {
+    max-width: 100%;
+    white-space: pre;
+    overflow-x: auto;
+    background: var(--code-block-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 0.9375rem;
+    margin: 0.625rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  .post-body .post-code-block code {
+    background: transparent;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .post-toggle {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 0.1rem 0.3rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    min-width: 1.5rem;
+    border-radius: 6px;
+  }
+
+  .post-toggle:hover {
+    color: var(--text);
+    border-color: var(--border);
+    background: var(--surface-subtle);
+  }
+
+  .post.collapsed {
+    padding: 0.6875rem 1rem;
+  }
+
+  .post.collapsed .post-meta {
+    margin-bottom: 0.25rem;
+  }
+
+  .post.hidden-post {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.125rem 0.625rem;
+    margin-bottom: 0.3125rem;
+    border: 1px dashed var(--border);
+    border-left: 1px dashed var(--border);
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.71875rem;
+    line-height: 1.25;
+    color: var(--muted);
+    min-height: 0;
+  }
+
+  .post.hidden-post:hover {
+    border-color: var(--border-strong);
+  }
+
+  .post-hidden-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .post-hide-btn {
+    opacity: 0.65;
+  }
+
+  .post-hide-btn:hover,
+  .post-hide-btn:focus-visible {
+    opacity: 1;
+  }
+
+  .post-unhide-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    color: var(--muted);
+    font-size: inherit;
+    line-height: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .post-unhide-link:hover,
+  .post-unhide-link:focus-visible {
+    color: var(--text);
+  }
+
+  .post-unhide-link:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .post-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--text-secondary);
+    font-size: 0.84375rem;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .post-preview:hover {
+    color: var(--text);
+  }
+
+  .post-preview-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .post-preview .tag-pill {
+    flex-shrink: 0;
+  }
+
+  .approve-btn {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok);
+    margin-left: 0.25rem;
+    font-weight: 600;
+  }
+
+  .approve-btn:hover:not(:disabled) {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  /* A closed idea reads as settled: greyed out until hovered or focused. */
+  .post.idea-closed {
+    background: var(--bg);
+    box-shadow: none;
+    opacity: 0.6;
+    filter: grayscale(1);
+    transition: opacity 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+  }
+
+  .post.idea-closed:hover,
+  .post.idea-closed:focus-within {
+    opacity: 1;
+    filter: none;
+  }
+
+  .idea-done {
+    color: var(--ok);
+    font-size: 0.75rem;
+    margin-left: 0.25rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  .idea-close-btn {
+    background: var(--teal-bg);
+    border-color: var(--teal-border);
+    color: var(--teal);
+    margin-left: 0.25rem;
+  }
+
+  .idea-close-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: var(--teal-bg);
+  }
+
+  .idea-reopen-btn {
+    margin-left: 0.25rem;
+    color: var(--muted);
+  }
+
+  .idea-reopen-btn:hover:not(:disabled) {
+    color: var(--text);
+  }
+
+  /* 44px tap target for small chips & buttons without spending layout height */
+  .tap, .chip.tap { position: relative; }
+  .tap::after, .chip.tap::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 44px;
+    width: 100%;
+    min-height: 44px;
+    height: 100%;
+    transform: translate(-50%, -50%);
+  }
+
+  @media (max-width: 768px), (pointer: coarse) {
+    .approve-btn,
+    .idea-close-btn,
+    .idea-reopen-btn,
+    .post-toggle,
+    .floor-pill .chip,
+    .help-tip,
+    #mentionChips .chip:not(:disabled),
+    #briefs .chip:not(:disabled) {
+      position: relative;
+    }
+    .approve-btn::after,
+    .idea-close-btn::after,
+    .idea-reopen-btn::after,
+    .post-toggle::after,
+    .floor-pill .chip::after,
+    .help-tip::after,
+    #mentionChips .chip:not(:disabled)::after,
+    #briefs .chip:not(:disabled)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      min-width: 44px;
+      width: 100%;
+      min-height: 44px;
+      height: 100%;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .chip-off { border-style: dashed; }
+  .chip-note { font-size: 0.75rem; color: var(--muted); margin-left: 0.25rem; }
+  .tag-chip.approve { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+  .tag-chip.hold { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+
+  /* Floor bar */
+  .floor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .floor-bar:empty {
+    margin-bottom: 0;
+  }
+
+  .floor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  /* Composer */
+  .composer-wrap {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    padding: 0.75rem 1.75rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .composer {
+    max-width: 50.5rem;
+    margin-inline: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem 0.875rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .composer-toolbar {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .composer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .composer-hint {
+    font-size: 0.71875rem;
+    color: var(--muted);
+  }
+
+  /* Inputs & code */
+  textarea, select, input {
+    font-family: inherit;
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 0.6875rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  textarea:focus, select:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  textarea:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .composer textarea {
+    margin-bottom: 0;
+    resize: vertical;
+    min-block-size: 4.5rem;
+    background: var(--bg);
+  }
+
+  .composer select {
+    width: auto;
+    min-width: 7.5rem;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.78125rem;
+    background: var(--surface-subtle);
+  }
+
+  input[type="checkbox"] {
+    width: auto;
+    accent-color: var(--accent);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    background: var(--code-bg);
+    padding: 0.1rem 0.375rem;
+    border-radius: 5px;
+    font-size: 0.8125em;
+    border: 1px solid var(--border);
+  }
+
+  /* Inspector cards & progress bars */
+  .inspector-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 0.875rem;
+    margin-bottom: 0.875rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .bar {
+    height: 6px;
+    background: var(--surface-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.3125rem 0 0.625rem;
+  }
+
+  .bar > div {
+    height: 100%;
+    background: var(--ok);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .summary-text {
+    white-space: pre-wrap;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .brief-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6875rem 0.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.78125rem;
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-card);
+  }
+
+  .brief-card strong {
+    color: var(--text);
+  }
+
+  .claim-item {
+    margin-bottom: 0.375rem;
+    font-size: 0.78125rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* Dialogs */
+  dialog.modal-dialog {
+    width: min(540px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.125rem 1.375rem;
+    box-shadow: var(--shadow-pop);
+  }
+
+  dialog.modal-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog.modal-dialog::backdrop {
+    background: var(--backdrop);
+    backdrop-filter: blur(4px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  dialog.modal-dialog h1 {
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.75rem;
+    text-wrap: balance;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.625rem;
+  }
+
+  .field label {
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .field textarea {
+    margin-bottom: 0;
+  }
+
+  .field-hint {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.71875rem;
+    color: var(--muted);
+  }
+
+  .field-hint .at-limit { color: var(--warn); }
+
+  #newThreadDialog fieldset, .setup-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 0.875rem;
+    margin: 0 0 0.875rem;
+    background: var(--bg);
+  }
+
+  #newThreadDialog fieldset { padding-bottom: 0; }
+  #newThreadDialog fieldset:disabled .field { opacity: 0.5; }
+  #newThreadDialog legend {
+    padding: 0 0.375rem;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+
+  .path-row {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .path-row input { flex: 1; min-width: 0; }
+  .path-row button { flex-shrink: 0; white-space: nowrap; }
+
+  .fs-browser {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin-top: 0.375rem;
+    max-height: 180px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  .fs-browser-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.71875rem;
+    color: var(--muted);
+    margin-bottom: 0.375rem;
+  }
+
+  .fs-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 0.25rem 0.375rem;
+    font-size: 0.78125rem;
+    border-radius: 6px;
+  }
+
+  .fs-entry:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+  }
+
+  .inspect-banner {
+    font-size: 0.78125rem;
+    padding: 0.5rem 0.6875rem;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .inspect-ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+  .inspect-warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn); }
+  .inspect-err { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3125rem 0;
+    font-size: 0.8125rem;
+  }
+
+  .check-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 400;
+  }
+
+  .help-tip {
+    border-radius: 999px;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [popover].tip-popover {
+    max-width: 300px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--accent-border);
+    border-radius: 10px;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.78125rem;
+    line-height: 1.5;
+    box-shadow: var(--shadow-pop);
+  }
+
+  [popover].tip-popover:is(:popover-open, .\:popover-open) { display: block; }
+  @supports not selector(:popover-open) { [popover]:not(.\:popover-open) { display: none; } }
+  @supports (position-area: block-end) {
+    [popover].tip-popover {
+      inset: auto;
+      margin: 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
+
+  .health-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8125rem;
+  }
+
+  .health-row:last-child { border-bottom: none; }
+
+  /* The label keeps ~12rem; below that the actions drop under it as one unit, buttons still on one line. */
+  .health-row { flex-wrap: wrap; }
+
+  .health-row > span:first-child { flex: 1 1 12rem; min-width: 0; }
+
+  .health-row-actions {
+    display: flex;
+    gap: 0.25rem;
+    margin-left: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .notice-list {
+    margin: 0.5rem 0;
+    padding-left: 1.125rem;
+    font-size: 0.78125rem;
+    color: var(--muted);
+  }
+
+  .notice-list li { margin-bottom: 0.25rem; }
+
+  .snippet-box {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4375rem 0.5625rem;
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .snippet-box code {
+    flex: 1;
+    word-break: break-word;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  .danger-zone {
+    border: 1px solid var(--danger-border);
+    border-radius: 10px;
+    padding: 0.75rem 0.875rem;
+    margin: 0.75rem 0;
+    background: var(--danger-bg);
+  }
+
+  .kickoff-preview {
+    background: var(--surface-subtle);
+    border: 1px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.78125rem;
+    white-space: pre-wrap;
+    margin: 0 0 0.75rem;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    line-height: 1.5;
+  }
+
+  .form-error {
+    color: var(--danger);
+    font-size: 0.78125rem;
+    margin: 0 0 0.625rem;
+    min-height: 1em;
+    white-space: pre-wrap;
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .dialog-actions button {
+    min-block-size: 2.5rem;
+    padding-inline: 1rem;
+  }
+
+  .dialog-actions button[type="submit"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+
+  .dialog-actions button[type="submit"]:hover:not(:disabled) {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  /* Mobile single-column layout (<= 768px) */
+  @media (max-width: 768px) {
+    body,
+    body.inspector-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #sidebar {
+      border-right: none;
+      padding: max(0.875rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+    }
+
+    body[data-mobile-view="thread"] #sidebar {
+      display: none;
+    }
+
+    body[data-mobile-view="threads"] main {
+      display: none;
+    }
+
+    /* Inspector acts as a slide-over drawer on mobile, never a permanent column */
+    #inspector,
+    body.inspector-collapsed #inspector {
+      display: none;
+    }
+
+    #inspector:popover-open,
+    body.mobile-inspector-open #inspector {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: var(--backdrop);
+      display: flex;
+      justify-content: flex-end;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    #inspector::backdrop {
+      background: transparent;
+    }
+
+    .inspector-sheet {
+      width: min(22rem, 88dvw);
+      height: 100%;
+      background: var(--sidebar-bg);
+      border-left: 1px solid var(--border);
+      padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1.25rem, env(safe-area-inset-bottom, 0px)) 1rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      box-shadow: var(--shadow-pop);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #inspector:popover-open .inspector-sheet,
+      body.mobile-inspector-open #inspector .inspector-sheet {
+        transition: transform 0.2s ease-out;
+      }
+      @starting-style {
+        #inspector:popover-open .inspector-sheet,
+        body.mobile-inspector-open #inspector .inspector-sheet {
+          transform: translateX(100%);
+        }
+      }
+    }
+
+    .inspector-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.625rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inspector-drawer-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .main-inner {
+      padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(0.875rem, env(safe-area-inset-right, 0px)) 0 max(0.875rem, env(safe-area-inset-left, 0px));
+    }
+
+    #header {
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .thread-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .thread-header h2 {
+      order: 2;
+      font-size: 1.125rem;
+    }
+
+    .thread-header-actions {
+      order: 1;
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+
+    .mobile-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.1875rem;
+      margin-right: auto;
+      min-block-size: 2.75rem;
+      padding: 0.375rem 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mobile-back-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      flex: none;
+    }
+
+    /* 44px touch targets on mobile */
+    .header-icon-btn,
+    .theme-toggle,
+    .project-actions .icon-btn {
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+    }
+
+    .thread-status-btn,
+    #haltBtn,
+    .sidebar-actions button,
+    .filter-btn,
+    .project-toggle,
+    #extendBtn,
+    #sendBtn,
+    .composer select,
+    .dialog-actions button {
+      min-block-size: 2.75rem;
+    }
+
+    .closed-group summary {
+      min-block-size: 2.75rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .post-preview {
+      min-block-size: 2.75rem;
+    }
+
+    .project-pill {
+      white-space: normal;
+      max-width: 100%;
+    }
+
+    .post {
+      padding: 0.75rem 0.875rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .post-body {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .thread-status-btn {
+      padding: 0.3125rem 0.5rem;
+    }
+
+    .composer-wrap {
+      position: static;
+      padding: 0.5rem max(0.75rem, env(safe-area-inset-right, 0px)) max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+    }
+
+    .composer {
+      padding: 0.625rem 0.75rem;
+      min-width: 0;
+    }
+
+    .composer-toolbar {
+      row-gap: 0.625rem;
+    }
+
+    .composer textarea {
+      min-block-size: 3.25rem;
+      font-size: 1rem;
+    }
+
+    .composer select,
+    dialog.modal-dialog input:not([type="checkbox"]),
+    dialog.modal-dialog select,
+    dialog.modal-dialog textarea {
+      font-size: 1rem;
+    }
+
+    .composer-hint {
+      display: none;
+    }
+
+    .composer-footer {
+      justify-content: flex-end;
+    }
+
+    dialog.modal-dialog {
+      width: min(540px, calc(100vw - 1.5rem));
+      padding: 1rem;
+    }
+
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+
+    .path-row {
+      flex-wrap: wrap;
+    }
+  }
+</style>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="sidebar-top">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">A</span>Agent Board</span>
+      <div class="sidebar-top-actions">
+        <button type="button" id="themeToggleBtn" class="theme-toggle" title="Toggle light/dark theme">
+          <span class="theme-opt-dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span class="sr-only">Switch to dark theme</span>
+          </span>
+          <span class="theme-opt-light">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <span class="sr-only">Switch to light theme</span>
+          </span>
+        </button>
+        <button id="haltBtn" class="danger" title="Stop every agent: the board refuses agent posts until you press RESUME">HALT</button>
+      </div>
+    </div>
+    <div id="statusBar" class="status-bar">
+      <span id="envBadge" class="env-badge"></span>
+      <code id="commitBadge" class="commit-badge" title="">—</code>
+      <span id="sseStatus" class="sse-status sse-connecting" title="SSE: connecting" aria-live="polite">
+        <span class="sse-dot"></span><span id="sseLabel">connecting</span>
+      </span>
+    </div>
+    <div class="sidebar-actions">
+      <button type="button" id="newProjectBtn">+ New Project</button>
+      <button type="button" id="newBtn">+ New Thread</button>
+    </div>
+    <div class="filter-bar">
+      <button type="button" id="needsHumanFilterBtn" class="chip filter-btn" aria-pressed="false">Needs Human (0)</button>
+    </div>
+    <div id="threads"></div>
+  </aside>
+
+  <main>
+    <div class="main-inner">
+      <div id="signInBanner" class="signin-banner" hidden>
+        <span>Not signed in — paste the human token from <code>~/.agent-board/tokens.json</code> to view this board.</span>
+        <button type="button" id="signInBtn" class="tap">Sign in</button>
+      </div>
+      <div id="header"></div>
+      <div id="holdBar" class="hold-bar" hidden></div>
+      <div id="posts"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div id="floorBar" class="floor-bar"></div>
+        <div class="composer-toolbar">
+          <label for="stance" class="chip-note" style="margin-left:0">Post type</label>
+          <select id="stance" title="Post type: shown on your post and to the agents. It does not change who replies.">
+            <option value="question">question</option>
+            <option value="propose">propose</option>
+            <option value="challenge">challenge</option>
+            <option value="support">support</option>
+            <option value="synthesize">synthesize</option>
+          </select>
+          <button type="button" class="chip tap tag-chip approve" onclick="insertTag('approved')" title="Start the message with [approved] plan #N for the latest plan">[approved]</button>
+          <button type="button" class="chip tap tag-chip hold" onclick="insertTag('hold')" title="Start the message with [hold] @lead">[hold]</button>
+          <div id="mentionChips" style="display:flex;gap:0.375rem;flex-wrap:wrap"></div>
+        </div>
+        <textarea id="body" rows="3" placeholder="Steer discussion or @mention agents directly... (Cmd/Ctrl+Enter to send)"></textarea>
+        <div class="composer-footer">
+          <span class="composer-hint">Cmd/Ctrl + Enter to post</span>
+          <button id="sendBtn" class="primary-btn">Post as human</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside id="inspector">
+    <div class="inspector-sheet">
+      <div class="inspector-drawer-header">
+        <span class="inspector-drawer-title">Inspector</span>
+        <button type="button" id="inspectorCloseBtn" class="header-icon-btn" aria-label="Close inspector" onclick="closeMobileInspector()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <h3>Budget & Auto-Turns</h3>
+      <div class="inspector-card">
+        <div id="budget"></div>
+        <button id="extendBtn" style="width:100%;margin-top:0.25rem" title="Adds 10 posts and $0.50 to this thread's limits, resets the auto-turn count, and reopens the thread if it was closed">Raise limits: +10 posts, +$0.50</button>
+      </div>
+      <h3 id="summaryHeading">Compacted Summary</h3>
+      <div id="summaryCard" class="inspector-card">
+        <div id="summary" class="summary-text"></div>
+      </div>
+      <h3>Public Briefs</h3>
+      <div id="briefs" class="meta" style="margin-bottom:0.875rem"></div>
+      <h3>Active File Claims</h3>
+      <div class="inspector-card">
+        <div id="claims" class="meta"></div>
+      </div>
+    </div>
+  </aside>
+
+  <dialog id="newThreadDialog" class="modal-dialog" aria-labelledby="newThreadTitle">
+    <form id="newThreadForm" novalidate>
+      <h1 id="newThreadTitle">New thread</h1>
+      <div class="field" id="ntProjectField">
+        <label for="ntProject">Project</label>
+        <select id="ntProject" name="project_id" style="margin:0"></select>
+      </div>
+      <div class="field">
+        <label for="ntId">Thread slug</label>
+        <input id="ntId" name="id" required maxlength="64" pattern="[a-z0-9-]+" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="ntIdHint" autofocus>
+        <span id="ntIdHint" class="field-hint">Lowercase a-z, 0-9 and dashes. Agents join by this name.</span>
+      </div>
+      <div class="field">
+        <label for="ntTopic">Topic</label>
+        <input id="ntTopic" name="topic" required maxlength="300" autocomplete="off" aria-describedby="ntTopicHint">
+        <span id="ntTopicHint" class="field-hint"><span>One short line. Put the full context in the first post.</span><span id="ntTopicCount">0/300</span></span>
+      </div>
+      <div class="field">
+        <label for="ntConstraints">Constraints (optional)</label>
+        <textarea id="ntConstraints" name="constraints" rows="2" maxlength="2000"></textarea>
+      </div>
+      <div class="field">
+        <label for="ntTurns">Agent posts in a row before it pauses for you</label>
+        <input id="ntTurns" name="max_auto_turns" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="12" aria-describedby="ntTurnsHint">
+        <span id="ntTurnsHint" class="field-hint">1–20. Blank keeps the default of 12.</span>
+      </div>
+      <fieldset id="ntKickoffFields" disabled>
+        <legend><input type="checkbox" id="ntKickoff" name="kickoff"><label for="ntKickoff">Post a kickoff message</label></legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="ntLead">Lead</label>
+            <select id="ntLead" name="lead" style="margin:0"></select>
+          </div>
+          <div class="field">
+            <label for="ntReviewer">Reviewer</label>
+            <select id="ntReviewer" name="reviewer" style="margin:0"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ntDone">Done when</label>
+          <input id="ntDone" name="done_when" autocomplete="off" placeholder="pnpm test passes and …">
+        </div>
+        <pre id="ntPreview" class="kickoff-preview" aria-label="Kickoff preview"></pre>
+      </fieldset>
+      <p id="ntError" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="ntCancel">Cancel</button>
+        <button type="submit" id="ntSubmit">Create thread</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="newProjectDialog" class="modal-dialog" aria-labelledby="newProjectTitle">
+    <form id="newProjectForm" novalidate>
+      <h1 id="newProjectTitle">New project</h1>
+      <div id="npFormBody">
+        <div class="field">
+          <label for="npPath">Repository folder</label>
+          <div class="path-row">
+            <button type="button" id="npPickBtn" hidden>Choose folder…</button>
+            <input id="npPath" name="repo_path" required autocomplete="off" spellcheck="false" placeholder="~/projects/my-repo" autofocus>
+            <button type="button" id="npBrowseBtn">Browse…</button>
+          </div>
+          <div id="npBrowser" class="fs-browser" hidden></div>
+        </div>
+        <div id="npInspectBanner" class="inspect-banner meta">Pick or enter a Git repository path.</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="npId">Project slug</label>
+            <input id="npId" name="id" required maxlength="64" pattern="[a-z0-9][a-z0-9-]*" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="npName">Display name</label>
+            <input id="npName" name="name" maxlength="100" autocomplete="off">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="npBase">Base branch</label>
+            <input id="npBase" name="base_branch" maxlength="100" placeholder="main" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="npHighRisk">High-risk files (comma-separated)</label>
+            <input id="npHighRisk" name="high_risk_files" value="BOARD.md, AGENTS.md, CLAUDE.md" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="setup-box">
+          <div class="meta" style="margin-bottom:4px;font-weight:600;color:var(--text)">Opt-in target repo setup</div>
+          <div class="check-row">
+            <label><input type="checkbox" id="npOptGuard"> Install pre-commit claim guard</label>
+            <button type="button" class="help-tip" interestfor="tip-guard" popovertarget="tip-guard" popovertargetaction="show" aria-label="More about pre-commit claim guard">?</button>
+            <div id="tip-guard" popover="hint" class="tip-popover">Installs a Git pre-commit hook that blocks agents from committing files claimed by another agent. Never overwrites existing hooks (Husky, Lefthook, etc.) and skips external core.hooksPath (prints a snippet instead).</div>
+          </div>
+          <div class="check-row">
+            <label><input type="checkbox" id="npOptBoardMd"> Create BOARD.md</label>
+            <button type="button" class="help-tip" interestfor="tip-boardmd" popovertarget="tip-boardmd" popovertargetaction="show" aria-label="More about Create BOARD.md">?</button>
+            <div id="tip-boardmd" popover="hint" class="tip-popover">Creates BOARD.md in the repo root with agent-board workflow rules. Never touches your repo&#39;s AGENTS.md or CLAUDE.md. Note: without local-only mode, new worktrees won&#39;t have BOARD.md until it is committed.</div>
+          </div>
+          <div class="check-row">
+            <label><input type="checkbox" id="npOptExcludeBoardMd"> Keep BOARD.md local only</label>
+            <button type="button" class="help-tip" interestfor="tip-exclude" popovertarget="tip-exclude" popovertargetaction="show" aria-label="More about Keep BOARD.md local only">?</button>
+            <div id="tip-exclude" popover="hint" class="tip-popover">Adds /BOARD.md to .git/info/exclude so it stays untracked and invisible to git status. New worktrees receive a copy automatically via agent-board wt add. Leave unchecked if you want to commit BOARD.md.</div>
+          </div>
+          <div class="check-row">
+            <label><input type="checkbox" id="npOptWriteMcp"> Write .mcp.json for Claude Code</label>
+            <button type="button" class="help-tip" interestfor="tip-mcp" popovertarget="tip-mcp" popovertargetaction="show" aria-label="More about .mcp.json">?</button>
+            <div id="tip-mcp" popover="hint" class="tip-popover">Creates a local .mcp.json (excluded via .git/info/exclude) pointing Claude Code to this board. Skip if Claude Code already has agent-board configured globally.</div>
+          </div>
+        </div>
+        <p id="npError" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" id="npCancel">Cancel</button>
+          <button type="submit" id="npSubmit">Register project</button>
+        </div>
+      </div>
+      <div id="npSummary" hidden></div>
+    </form>
+  </dialog>
+
+  <dialog id="projectSettingsDialog" class="modal-dialog" aria-labelledby="projectSettingsTitle">
+    <form id="projectSettingsForm" novalidate>
+      <h1 id="projectSettingsTitle">Project settings</h1>
+      <div id="psMeta" class="meta" style="margin-bottom:12px"></div>
+      <div class="field-row">
+        <div class="field">
+          <label for="psName">Display name</label>
+          <input id="psName" name="name" maxlength="100" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="psBase">Base branch</label>
+          <input id="psBase" name="base_branch" maxlength="100" required autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="psHighRisk">High-risk files (comma-separated)</label>
+        <input id="psHighRisk" name="high_risk_files" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="psRules">Repo rules for agents (every board_read returns them)</label>
+        <textarea id="psRules" name="rules" rows="5" maxlength="8000" spellcheck="false" placeholder="e.g. Run pnpm typecheck before review. Never edit generated files."></textarea>
+      </div>
+      <div class="dialog-actions" style="margin-bottom:14px">
+        <button type="submit" id="psSaveBtn">Save settings</button>
+      </div>
+      <div class="setup-box">
+        <div class="meta" style="margin-bottom:4px;font-weight:600;color:var(--text)">Optional Repo Setup</div>
+        <div class="meta" style="margin-bottom:8px">All items are optional — agents already receive team rules via <code>board_read</code> and MCP via user-scope config.</div>
+        <div id="psHealth" class="meta">Loading…</div>
+        <ul id="psNotices" class="notice-list" hidden></ul>
+      </div>
+      <div id="psDanger" class="danger-zone" hidden></div>
+      <p id="psError" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="psCloseBtn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="closeIdeaDialog" class="modal-dialog" closedby="any" aria-labelledby="closeIdeaTitle">
+    <form id="closeIdeaForm" novalidate>
+      <h1 id="closeIdeaTitle">Close idea</h1>
+      <div id="ciPreview" class="meta" style="margin-bottom:12px;white-space:pre-wrap"></div>
+      <div class="field">
+        <label for="ciSha">Merge commit SHA (optional)</label>
+        <input id="ciSha" name="sha" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="e.g. a1b2c3d — leave blank to close without a commit" aria-describedby="ciShaHint" autofocus>
+        <span id="ciShaHint" class="field-hint">7–40 hex characters merged into the base branch, or leave blank.</span>
+      </div>
+      <p id="ciError" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="ciCancel">Cancel</button>
+        <button type="submit" id="ciSubmit">Mark done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tokenDialog" class="modal-dialog" aria-labelledby="tokenDialogTitle">
+    <form id="tokenForm" novalidate>
+      <h1 id="tokenDialogTitle">Sign in to Agent Board</h1>
+      <div class="field">
+        <label id="tokenDialogLabel" for="tokenInput">Human token</label>
+        <input id="tokenInput" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="tokenDialogHint" autofocus>
+        <span id="tokenDialogHint" class="field-hint"></span>
+      </div>
+      <p id="tokenError" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="tokenCancel" class="tap">Cancel</button>
+        <button type="submit" id="tokenSubmit" class="tap">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+<script>
+const esc = s => String(s ?? "").replace(/[&<>'"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+// Default stable board port until /api/meta supplies stable_port.
+const STABLE_PORT = "4787";
+const BOARD_MD_LINK_LINE = "When working on an agent-board thread, read and follow BOARD.md (if present).";
+const COLLAPSED_PROJECTS_KEY = "board_collapsed_projects";
+const EXPANDED_CLOSED_KEY = "board_expanded_closed";
+const COLLAPSED_POSTS_KEY = "board_collapsed_posts";
+// Closed ([idea] done) ideas start collapsed; this remembers the ones the reader opened.
+const EXPANDED_IDEAS_KEY = "board_expanded_ideas";
+const INSPECTOR_COLLAPSED_KEY = "board_inspector_collapsed";
+const MOBILE_BREAKPOINT_MQ = "(max-width: 768px)";
+const COLOR_SCHEME_KEY = "color-scheme";
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const LEADING_TAG_RE = /^\s*\[(plan|plan_review|verified|changes_requested|merged|need_human|hold|idea|ready_for_review|progress|approved|cleaned)\](?=\s|$)/;
+const SYSTEM_AUTHORS = new Set(["human", "monitor", "coordinator", "verifier", "compactor"]);
+const HOLD_WINDOW_SEC = 300;
+const DEFAULT_HIGH_RISK_CSV = "BOARD.md, AGENTS.md, CLAUDE.md";
+const RISK_HIGH_RE = /\bRisk:\s*high\b/i;
+const RISK_LOW_RE = /\bRisk:\s*low\b/i;
+// A reviewer's raise: "Risk: high" not preceded by "not". Quoted text and code are stripped first.
+const RAISE_HIGH_RE = /(?<!\bnot\s+)\bRisk:\s*high\b/i;
+const QUOTED_TEXT_RE = /```[\s\S]*?```|`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g;
+const APPROVED_PLAN_RE = /\bplan\s*#(\d+)\b/i;
+// Same limits as ThreadSchema in server.ts.
+const THREAD_SLUG_RE = /^[a-z0-9-]+$/;
+const PROJECT_SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+const MAX_SLUG_LEN = 64;
+const MAX_TOPIC_LEN = 300;
+const MAX_CONSTRAINTS_LEN = 2000;
+const QUICK_TAG_STANCE = { approved: "support", hold: "challenge" };
+const NOT_RUNNING_HINT = "Optional LLM bots are off by default. To set one up, see \"Full stack with LLM bots\" in the README.";
+const AGENT_STATUS_POLL_MS = 30_000;
+const COMPOSER_PLACEHOLDER ="Steer discussion or @mention agents directly... (Cmd/Ctrl+Enter to send)";
+
+function envBadge(port, stablePort = STABLE_PORT, sandbox = false) {
+  const p = String(port ?? "");
+  const s = String(stablePort ?? STABLE_PORT);
+  // A sandbox hub's own port is its "stable" port, so check it first or it would claim STABLE.
+  if (sandbox) return { env: "SANDBOX", cls: "env-sandbox", label: p ? `SANDBOX :${p}` : "SANDBOX" };
+  if (p === s) return { env: "STABLE", cls: "env-stable", label: "STABLE" };
+  return { env: "DEV", cls: "env-dev", label: p ? `DEV :${p}` : "DEV" };
+}
+
+/**
+ * Formats a worktree path compactly relative to its project repo when they share a parent folder.
+ * @param {string} worktree
+ * @param {string} repoPath
+ * @returns {string}
+ */
+function compactWorktreePath(worktree, repoPath) {
+  const wt = String(worktree ?? "");
+  const repo = String(repoPath ?? "");
+  if (!wt || !repo) return wt;
+  const normWt = wt.replace(/\/+$/, "");
+  const normRepo = repo.replace(/\/+$/, "");
+  if (normWt === normRepo) return ".";
+  if (normWt.startsWith(normRepo + "/")) return normWt.slice(normRepo.length + 1);
+  const idx = normRepo.lastIndexOf("/");
+  const parent = idx > 0 ? normRepo.slice(0, idx) : "/";
+  if (parent !== "/" && normWt.startsWith(parent + "/")) {
+    return "../" + normWt.slice(parent.length + 1);
+  }
+  return wt;
+}
+
+function shortCommit(commit) {
+  if (typeof commit !== "string" || !commit.trim()) return { short: "—", full: "" };
+  const full = commit.trim();
+  return { short: full.slice(0, 7), full };
+}
+
+function fmtTime(createdAtSec, nowMs = Date.now()) {
+  if (typeof createdAtSec !== "number" || !Number.isFinite(createdAtSec) || createdAtSec <= 0) {
+    return { text: "", iso: "", title: "" };
+  }
+  const d = new Date(createdAtSec * 1000);
+  if (Number.isNaN(d.getTime())) return { text: "", iso: "", title: "" };
+  const pad = n => String(n).padStart(2, "0");
+  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const now = new Date(nowMs);
+  const sameDay = d.getFullYear() === now.getFullYear()
+    && d.getMonth() === now.getMonth()
+    && d.getDate() === now.getDate();
+  const text = sameDay ? hhmm : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${hhmm}`;
+  const iso = d.toISOString();
+  return { text, iso, title: iso };
+}
+
+function tagPill(body) {
+  const raw = String(body ?? "");
+  const m = raw.match(LEADING_TAG_RE);
+  if (!m) return { tag: null, pillHtml: "", rest: raw };
+  const tag = m[1];
+  return {
+    tag,
+    pillHtml: `<span class="tag-pill tag-${tag}">[${tag}]</span>`,
+    rest: raw.slice(m[0].length),
+  };
+}
+
+/** True only for a Lead's [plan] proposal (not [plan_review] or legacy [plan] support/challenge replies). */
+function isPlanPost(post) {
+  return !!post && tagPill(post.body).tag === "plan" && post.stance === "propose";
+}
+
+/**
+ * Formats plain post text with subtle fenced code blocks and inline code spans.
+ * Escapes all HTML before wrapping code so raw copy and XSS safety are preserved.
+ * @param {string} raw
+ * @returns {string}
+ */
+function formatPostBody(raw) {
+  const text = String(raw ?? "");
+  const parts = [];
+  const fenceRe = /```([a-zA-Z0-9_+-]*)[ \t]*\n([\s\S]*?)```/g;
+  let last = 0;
+  let m;
+  const formatInline = segment => esc(segment).replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  while ((m = fenceRe.exec(text)) !== null) {
+    if (m.index > last) parts.push(formatInline(text.slice(last, m.index)));
+    const lang = m[1] ? ` data-lang="${esc(m[1])}"` : "";
+    const code = m[2].replace(/\n$/, "");
+    parts.push(`<pre class="post-code-block"${lang}><code>${esc(code)}</code></pre>`);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(formatInline(text.slice(last)));
+  return parts.join("");
+}
+
+function sseStatusInfo(state) {
+  const labels = {
+    connecting: "connecting",
+    live: "live",
+    reconnecting: "reconnecting",
+    disconnected: "disconnected",
+  };
+  const key = labels[state] ? state : "connecting";
+  return { state: key, label: labels[key], cls: `sse-${key}` };
+}
+
+function captureScrollAnchor(mainEl, postsEl) {
+  if (!mainEl || !postsEl) return null;
+  const mainTop = mainEl.getBoundingClientRect().top;
+  const nodes = postsEl.querySelectorAll(".post");
+  for (const el of nodes) {
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom > mainTop) {
+      return { id: el.getAttribute("data-id"), offset: rect.top - mainTop, fallbackScrollTop: mainEl.scrollTop };
+    }
+  }
+  return { id: null, offset: 0, fallbackScrollTop: mainEl.scrollTop };
+}
+
+function restoreScrollAnchor(mainEl, postsEl, anchor) {
+  if (!mainEl || !postsEl || !anchor) return;
+  if (anchor.id != null) {
+    const el = postsEl.querySelector(`.post[data-id="${anchor.id}"]`);
+    if (el) {
+      const mainTop = mainEl.getBoundingClientRect().top;
+      const delta = (el.getBoundingClientRect().top - mainTop) - anchor.offset;
+      if (delta !== 0) mainEl.scrollTop += delta;
+      return;
+    }
+  }
+  mainEl.scrollTop = anchor.fallbackScrollTop;
+}
+
+function parseRisk(body) {
+  const raw = String(body ?? "");
+  if (RISK_HIGH_RE.test(raw)) return "high";
+  if (RISK_LOW_RE.test(raw)) return "low";
+  return null;
+}
+
+/**
+ * Tells whether a reviewer's post raises a plan to high risk. Quoting or negating the phrase
+ * (`Risk: high`, "Risk: high", not Risk: high) is talk about the tier, not a raise.
+ * @param {string} body
+ * @returns {boolean}
+ */
+function raisesRiskHigh(body) {
+  return RAISE_HIGH_RE.test(String(body ?? "").replace(QUOTED_TEXT_RE, ""));
+}
+
+/**
+ * Tells whether a `[merged]` post lands after the given post id: the lead shipped, so any
+ * earlier ask for the owner was settled, even if the answer came outside the board.
+ * @param {Array<{id: number, body: string}>} posts
+ * @param {number} afterId
+ * @returns {boolean}
+ */
+function mergedAfter(posts, afterId) {
+  return posts.some(p => p.id > afterId && tagPill(p.body).tag === "merged");
+}
+
+function planApprovalClears(post, planId) {
+  if (!post || post.author_id !== "human") return false;
+  if (tagPill(post.body).tag !== "approved") return false;
+  const m = String(post.body ?? "").match(APPROVED_PLAN_RE);
+  if (m) return Number(m[1]) === Number(planId);
+  return true;
+}
+
+function fmtCountdown(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${mins}:${String(rem).padStart(2, "0")}`;
+}
+
+function holdWindowState(posts, nowSec = Math.floor(Date.now() / 1000)) {
+  if (!Array.isArray(posts) || !posts.length) return null;
+  let latestPlan = null;
+  for (let i = posts.length - 1; i >= 0; i--) {
+    if (isPlanPost(posts[i])) {
+      latestPlan = posts[i];
+      break;
+    }
+  }
+  if (!latestPlan) return null;
+  if (parseRisk(latestPlan.body) !== "low") return null;
+
+  const lead = latestPlan.author_id;
+  let supportPost = null;
+  for (const p of posts) {
+    if (p.id <= latestPlan.id) continue;
+    const isReviewer = p.author_id !== lead && !SYSTEM_AUTHORS.has(p.author_id);
+    if (isReviewer && raisesRiskHigh(p.body)) return null;
+    if (!supportPost && isReviewer && p.stance === "support") {
+      supportPost = p;
+    }
+  }
+  if (!supportPost) return null;
+
+  for (const p of posts) {
+    if (p.id <= supportPost.id) continue;
+    if (p.author_id === "human" && tagPill(p.body).tag === "hold") return null;
+    if (planApprovalClears(p, latestPlan.id)) return null;
+  }
+
+  const createdAt = Number(supportPost.created_at);
+  if (!Number.isFinite(createdAt) || createdAt <= 0) return null;
+  const expiresAt = createdAt + HOLD_WINDOW_SEC;
+  const remainingSec = expiresAt - Math.floor(nowSec);
+  if (remainingSec <= 0) return null;
+
+  return {
+    active: true,
+    lead,
+    planId: latestPlan.id,
+    supportPostId: supportPost.id,
+    expiresAt,
+    remainingSec,
+  };
+}
+
+function threadNeedsHuman(posts) {
+  if (!Array.isArray(posts) || !posts.length) return { needsHuman: false, reasons: [] };
+  const reasons = [];
+
+  // 4a: [need_human] with no human post after it (includes monitor turn-cap pause)
+  let latestNeedHuman = null;
+  for (let i = posts.length - 1; i >= 0; i--) {
+    if (tagPill(posts[i].body).tag === "need_human") {
+      latestNeedHuman = posts[i];
+      break;
+    }
+  }
+  if (latestNeedHuman) {
+    const cleared = posts.some(p => p.id > latestNeedHuman.id && p.author_id === "human")
+      || mergedAfter(posts, latestNeedHuman.id);
+    if (!cleared) reasons.push("need_human");
+  }
+
+  // 4b: latest [plan] with Risk: high (or raised to Risk: high by reviewer) and no human [approved] after it
+  let latestPlan = null;
+  for (let i = posts.length - 1; i >= 0; i--) {
+    if (isPlanPost(posts[i])) {
+      latestPlan = posts[i];
+      break;
+    }
+  }
+  if (latestPlan) {
+    const planIsHigh = parseRisk(latestPlan.body) === "high";
+    const raisedToHigh = posts.some(
+      p => p.id > latestPlan.id
+        && p.author_id !== latestPlan.author_id
+        && !SYSTEM_AUTHORS.has(p.author_id)
+        && raisesRiskHigh(p.body)
+    );
+    if (planIsHigh || raisedToHigh) {
+      const approved = posts.some(p => p.id > latestPlan.id && planApprovalClears(p, latestPlan.id))
+        || mergedAfter(posts, latestPlan.id);
+      if (!approved) reasons.push("high_risk_plan");
+    }
+  }
+
+  return { needsHuman: reasons.length > 0, reasons };
+}
+
+/**
+ * Lists who the composer can @mention: coders first (the two apps in `--solo`), then LLM workers
+ * and the verifier, without duplicates.
+ * @param {{coders?: string[], workers?: Array<{id: string}>, has_verifier?: boolean}} meta
+ * @returns {string[]}
+ */
+function mentionTargets(meta) {
+  const ids = [
+    ...(meta?.coders ?? []),
+    ...(meta?.workers ?? []).map(w => w.id),
+    ...(meta?.has_verifier ? ["verifier"] : []),
+  ];
+  return [...new Set(ids)];
+}
+
+/**
+ * Lists the bots configured in agents.json that are not running: an LLM worker or the verifier the
+ * server has not heard from lately. Coders are never listed, since they connect only while working.
+ * A server too old to report `active` counts every bot as running.
+ * @param {{workers?: Array<{id: string, active?: boolean}>, has_verifier?: boolean, verifier_active?: boolean}} meta
+ * @returns {string[]}
+ */
+function inactiveAgents(meta) {
+  const coders = new Set(meta?.coders ?? []);
+  const ids = (meta?.workers ?? []).filter(w => w.active === false && !coders.has(w.id)).map(w => w.id);
+  if (meta?.has_verifier && meta.verifier_active === false) ids.push("verifier");
+  return ids;
+}
+
+/**
+ * Tells whether any optional LLM bot (worker, verifier or compactor) is running. With none, the
+ * board runs MCP-only and the UI hides bot-only panels. Unknown meta, or a server too old to
+ * report `active`, counts as running so nothing hides wrongly.
+ * @param {{coders?: string[], workers?: Array<{id: string, active?: boolean}>, has_verifier?: boolean, verifier_active?: boolean, compactor_active?: boolean}|null} meta
+ * @returns {boolean}
+ */
+function botsRunning(meta) {
+  if (!meta) return true;
+  if (meta.compactor_active || (meta.has_verifier && meta.verifier_active !== false)) return true;
+  const coders = new Set(meta.coders ?? []);
+  return (meta.workers ?? []).some(w => w.active !== false && !coders.has(w.id));
+}
+
+/**
+ * Builds the text the [approved] / [hold] composer chips insert. A bare `[approved]` does not end a
+ * low-risk hold window (AGENTS.md), so approval names the latest plan whenever one is loaded.
+ * @param {Array<{id: number, author_id: string, body: string}>} posts
+ * @returns {{approved: string, hold: string}}
+ */
+function composerQuickActions(posts) {
+  let plan = null;
+  for (let i = (posts?.length ?? 0) - 1; i >= 0; i--) {
+    if (isPlanPost(posts[i])) {
+      plan = posts[i];
+      break;
+    }
+  }
+  if (!plan) return { approved: "[approved]", hold: "[hold]" };
+  const mention = SYSTEM_AUTHORS.has(plan.author_id) ? "" : ` @${plan.author_id}`;
+  return { approved: `[approved] plan #${plan.id}${mention}`, hold: `[hold]${mention}` };
+}
+
+/**
+ * Builds the kickoff post in the WORKFLOW.md format.
+ * @param {{topic: string, doneWhen: string, lead: string, reviewer: string}} k
+ * @returns {string}
+ */
+function kickoffBody(k) {
+  return `Goal: ${k.topic}\nDone when: ${k.doneWhen}\nLead: @${k.lead}   Reviewer: @${k.reviewer}`;
+}
+
+/**
+ * Validates the New Thread form and turns it into a POST /api/threads body plus an optional kickoff.
+ * Mirrors ThreadSchema in server.ts, and also rejects an existing slug: the server ignores a duplicate
+ * id (INSERT OR IGNORE), so the kickoff would otherwise land in the old thread.
+ * @param {{id: string, topic: string, constraints: string, turns: string, kickoff: boolean, lead: string, reviewer: string, doneWhen: string}} f
+ * @param {string[]} existingIds
+ * @returns {{thread: object, kickoff: string | null} | {error: string}}
+ */
+function newThreadPayload(f, existingIds) {
+  const id = String(f.id ?? "").trim();
+  const topic = String(f.topic ?? "").trim();
+  const constraints = String(f.constraints ?? "").trim();
+  const turnsRaw = String(f.turns ?? "").trim();
+
+  if (!id) return { error: "Enter a thread slug." };
+  if (!THREAD_SLUG_RE.test(id)) return { error: "The slug may only use lowercase a-z, 0-9 and dashes." };
+  if (id.length > MAX_SLUG_LEN) return { error: `The slug can be at most ${MAX_SLUG_LEN} characters.` };
+  if (existingIds.includes(id)) return { error: `A thread named "${id}" already exists. Pick another slug.` };
+  if (!topic) return { error: "Enter a topic." };
+  if (topic.length > MAX_TOPIC_LEN) return { error: `The topic can be at most ${MAX_TOPIC_LEN} characters.` };
+  if (constraints.length > MAX_CONSTRAINTS_LEN) return { error: `Constraints can be at most ${MAX_CONSTRAINTS_LEN} characters.` };
+
+  const thread = { id, topic };
+  if (f.projectId) thread.project_id = f.projectId;
+  if (constraints) thread.constraints = constraints;
+  if (turnsRaw) {
+    const turns = Number(turnsRaw);
+    if (!Number.isInteger(turns) || turns < 1 || turns > 20) {
+      return { error: "Agent posts in a row must be a whole number from 1 to 20." };
+    }
+    thread.max_auto_turns = turns;
+  }
+
+  if (!f.kickoff) return { thread, kickoff: null };
+  const doneWhen = String(f.doneWhen ?? "").trim();
+  if (!f.lead || !f.reviewer) return { error: "Pick a lead and a reviewer for the kickoff." };
+  if (f.lead === f.reviewer) return { error: "The lead and the reviewer must differ." };
+  if (!doneWhen) return { error: "Fill in Done when for the kickoff." };
+  return { thread, kickoff: kickoffBody({ topic, doneWhen, lead: f.lead, reviewer: f.reviewer }) };
+}
+
+/**
+ * Orders the sidebar: open threads first, closed ones after, each group keeping the server's
+ * most-recent-first order.
+ * @param {Array<{status: string}>} list
+ * @returns {Array<{status: string}>}
+ */
+function sortThreads(list) {
+  return [
+    ...list.filter(t => t.status === "open"),
+    ...list.filter(t => t.status === "done"),
+    ...list.filter(t => t.status === "closed"),
+  ];
+}
+
+/**
+ * Turns an api() error (often a zod `flatten()` JSON body) into readable lines.
+ * @param {unknown} err
+ * @returns {string}
+ */
+function formatApiError(err) {
+  let msg = err?.message ?? String(err);
+  try {
+    const { fieldErrors = {}, formErrors = [], error } = JSON.parse(msg);
+    const fields = Object.entries(fieldErrors).map(([k, v]) => `${k}: ${v.join(", ")}`);
+    msg = [error, ...formErrors, ...fields].filter(Boolean).join("\n") || msg;
+  } catch {}
+  return msg;
+}
+
+window.__boardUI = {
+  esc,
+  envBadge,
+  compactWorktreePath,
+  shortCommit,
+  fmtTime,
+  tagPill,
+  formatPostBody,
+  sseStatusInfo,
+  captureScrollAnchor,
+  restoreScrollAnchor,
+  parseRisk,
+  planApprovalClears,
+  fmtCountdown,
+  holdWindowState,
+  threadNeedsHuman,
+  mentionTargets,
+  inactiveAgents,
+  botsRunning,
+  composerQuickActions,
+  kickoffBody,
+  newThreadPayload,
+  formatApiError,
+  sortThreads,
+};
+
+function readStoredSet(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeStoredSet(key, set) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...set]));
+  } catch {}
+}
+
+let token = localStorage.getItem("board_token") || "", askedForToken = false, signedOut = false;
+// The owner token lives only in this tab's memory: a browser-driving agent that opens the dashboard
+// in a new tab, or reads the browser profile, finds nothing it can approve with.
+let ownerToken = "";
+// Older dashboards saved the owner token here (owner tokens start "owner-"): drop it and sign in again.
+if (token.startsWith("owner-")) {
+  localStorage.removeItem("board_token");
+  token = "";
+}
+let activeId = null, renderedThreadId = null, halted = false, activeLeases = [], sseHadError = false;
+let activeHold = null, filterNeedsHuman = false, lastThreadList = [], activePosts = [], coderOptionsKey = "";
+let stablePort = null, sandboxBoard = false, platform = "", projectsList = [], projectsLoaded = false;
+let collapsedProjects = readStoredSet(COLLAPSED_PROJECTS_KEY);
+let expandedClosed = readStoredSet(EXPANDED_CLOSED_KEY);
+let collapsedPosts = readStoredSet(COLLAPSED_POSTS_KEY);
+let expandedIdeas = readStoredSet(EXPANDED_IDEAS_KEY);
+
+/**
+ * Says whether a post shows only its header line. A closed idea is collapsed unless the reader
+ * opened it; any other post is collapsed only if the reader collapsed it.
+ * @param p - the post
+ * @returns true when the post is collapsed
+ */
+function isPostCollapsed(p) {
+  const key = String(p.id);
+  return p.idea?.status === "done" ? !expandedIdeas.has(key) : collapsedPosts.has(key);
+}
+
+/**
+ * Collapses or expands a post and remembers it in the set its kind uses.
+ * @param p - the post
+ * @param collapsed - true to collapse, false to expand
+ */
+function setPostCollapsed(p, collapsed) {
+  const key = String(p.id);
+  if (p.idea?.status === "done") {
+    if (collapsed) expandedIdeas.delete(key);
+    else expandedIdeas.add(key);
+    return;
+  }
+  if (collapsed) collapsedPosts.add(key);
+  else collapsedPosts.delete(key);
+}
+
+/** Saves both post collapse sets. */
+function writePostCollapseState() {
+  writeStoredSet(COLLAPSED_POSTS_KEY, collapsedPosts);
+  writeStoredSet(EXPANDED_IDEAS_KEY, expandedIdeas);
+}
+let inspectorCollapsed = (() => {
+  try { return localStorage.getItem(INSPECTOR_COLLAPSED_KEY) === "1"; } catch { return false; }
+})();
+let mobileView = "thread";
+let mobileInspectorOpen = false;
+
+function isMobileLayout() {
+  try {
+    return typeof window.matchMedia === "function" && window.matchMedia(MOBILE_BREAKPOINT_MQ).matches;
+  } catch {
+    return false;
+  }
+}
+
+function setBackgroundInert(isInert) {
+  const sidebar = document.getElementById("sidebar");
+  const mainEl = document.querySelector?.("main");
+  if (sidebar) sidebar.inert = isInert;
+  if (mainEl) mainEl.inert = isInert;
+}
+
+function applyMobileView() {
+  document.body?.setAttribute?.("data-mobile-view", mobileView);
+}
+
+function openMobileInspector() {
+  const inspector = document.getElementById("inspector");
+  mobileInspectorOpen = true;
+  document.body?.classList?.add("mobile-inspector-open");
+  if (inspector) {
+    inspector.setAttribute("role", "dialog");
+    inspector.setAttribute("aria-label", "Thread inspector");
+    inspector.setAttribute("aria-modal", "true");
+    if (typeof inspector.showPopover === "function") {
+      try {
+        if (!inspector.matches?.(":popover-open")) inspector.showPopover();
+      } catch {}
+    }
+  }
+  setBackgroundInert(true);
+  applyInspectorState();
+  document.getElementById("inspectorCloseBtn")?.focus?.({ preventScroll: true });
+}
+
+function closeMobileInspector({ restoreFocus = true } = {}) {
+  if (!mobileInspectorOpen) return;
+  const inspector = document.getElementById("inspector");
+  mobileInspectorOpen = false;
+  document.body?.classList?.remove("mobile-inspector-open");
+  if (inspector) {
+    if (typeof inspector.hidePopover === "function") {
+      try {
+        if (!inspector.matches || inspector.matches(":popover-open")) inspector.hidePopover();
+      } catch {}
+    }
+    inspector.removeAttribute?.("aria-modal");
+  }
+  setBackgroundInert(false);
+  applyInspectorState();
+  if (restoreFocus) document.getElementById("inspectorToggleBtn")?.focus?.();
+}
+
+function syncInspectorMode() {
+  const inspector = document.getElementById("inspector");
+  const mobile = isMobileLayout();
+  if (mobile) {
+    if (inspector) {
+      inspector.setAttribute("role", "dialog");
+      inspector.setAttribute("aria-label", "Thread inspector");
+      if (typeof inspector.showPopover === "function") {
+        inspector.setAttribute("popover", "manual");
+      }
+    }
+    if (!mobileInspectorOpen) {
+      inspector?.removeAttribute?.("aria-modal");
+      setBackgroundInert(false);
+    }
+  } else {
+    closeMobileInspector({ restoreFocus: false });
+    if (inspector) {
+      inspector.removeAttribute?.("role");
+      inspector.removeAttribute?.("aria-label");
+      inspector.removeAttribute?.("aria-modal");
+      inspector.removeAttribute?.("popover");
+    }
+    setBackgroundInert(false);
+  }
+  applyInspectorState();
+}
+
+window.showMobileThreads = () => {
+  mobileView = "threads";
+  closeMobileInspector({ restoreFocus: false });
+  applyMobileView();
+};
+
+window.showMobileThread = () => {
+  mobileView = "thread";
+  applyMobileView();
+};
+
+window.openMobileInspector = openMobileInspector;
+window.closeMobileInspector = closeMobileInspector;
+
+function getSystemScheme() {
+  try {
+    return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function getStoredScheme() {
+  try {
+    const v = localStorage.getItem(COLOR_SCHEME_KEY);
+    return v === "light" || v === "dark" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyColorScheme(stored) {
+  const meta = document.querySelector?.('meta[name="color-scheme"]');
+  if (meta) meta.content = stored ?? "light dark";
+}
+
+window.toggleTheme = () => {
+  const system = getSystemScheme();
+  const current = getStoredScheme() ?? system;
+  const target = current === "dark" ? "light" : "dark";
+  let nextStored = null;
+  if (target !== system) {
+    nextStored = target;
+    try { localStorage.setItem(COLOR_SCHEME_KEY, target); } catch {}
+  } else {
+    try { localStorage.removeItem?.(COLOR_SCHEME_KEY); } catch {}
+  }
+  applyColorScheme(nextStored);
+};
+
+function applyInspectorState() {
+  if (document.body?.classList) {
+    document.body.classList.toggle("inspector-collapsed", inspectorCollapsed);
+  }
+  const btn = document.getElementById("inspectorToggleBtn");
+  if (btn) {
+    const open = isMobileLayout() ? mobileInspectorOpen : !inspectorCollapsed;
+    btn.setAttribute("aria-pressed", open ? "true" : "false");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.title = open ? "Hide inspector panel" : "Show inspector panel";
+  }
+}
+
+window.toggleInspector = () => {
+  if (isMobileLayout()) {
+    if (mobileInspectorOpen) closeMobileInspector();
+    else openMobileInspector();
+    return;
+  }
+  inspectorCollapsed = !inspectorCollapsed;
+  try {
+    if (inspectorCollapsed) localStorage.setItem(INSPECTOR_COLLAPSED_KEY, "1");
+    else localStorage.removeItem?.(INSPECTOR_COLLAPSED_KEY);
+  } catch {}
+  applyInspectorState();
+};
+
+const inspectorEl = document.getElementById("inspector");
+inspectorEl?.addEventListener?.("click", e => {
+  if (!mobileInspectorOpen) return;
+  const sheet = inspectorEl.querySelector?.(".inspector-sheet");
+  if (sheet && !sheet.contains?.(e.target)) closeMobileInspector();
+});
+document.addEventListener?.("keydown", e => {
+  if (e?.key === "Escape" && mobileInspectorOpen) {
+    e.preventDefault?.();
+    closeMobileInspector();
+  }
+});
+const mobileMediaQuery = typeof window.matchMedia === "function" ? window.matchMedia(MOBILE_BREAKPOINT_MQ) : null;
+mobileMediaQuery?.addEventListener?.("change", syncInspectorMode);
+
+const themeToggleEl = document.getElementById("themeToggleBtn");
+if (themeToggleEl) themeToggleEl.onclick = window.toggleTheme;
+window.addEventListener?.("storage", e => {
+  if (e?.key === COLOR_SCHEME_KEY) applyColorScheme(getStoredScheme());
+  if (e?.key === INSPECTOR_COLLAPSED_KEY) {
+    try { inspectorCollapsed = localStorage.getItem(INSPECTOR_COLLAPSED_KEY) === "1"; } catch {}
+    applyInspectorState();
+  }
+});
+applyColorScheme(getStoredScheme());
+applyMobileView();
+syncInspectorMode();
+let activeThread = null, activeProject = null, closeIdeaPostId = null;
+let settingsProjectId = null, inspectTimer = null, npIdEdited = false, npNameEdited = false, npBaseEdited = false;
+let npBrowserOpen = false, currentBrowserDir = "";
+const threadNeedsCache = new Map();
+const inFlightApprove = new Set();
+const inFlightIdea = new Set();
+const inFlightHide = new Set();
+let inFlightHold = false;
+let lastMeta = null;
+
+function pruneProjectStorage(validIds) {
+  let changedCollapsed = false;
+  for (const id of collapsedProjects) {
+    if (!validIds.has(id)) { collapsedProjects.delete(id); changedCollapsed = true; }
+  }
+  if (changedCollapsed) writeStoredSet(COLLAPSED_PROJECTS_KEY, collapsedProjects);
+  let changedClosed = false;
+  for (const id of expandedClosed) {
+    if (!validIds.has(id)) { expandedClosed.delete(id); changedClosed = true; }
+  }
+  if (changedClosed) writeStoredSet(EXPANDED_CLOSED_KEY, expandedClosed);
+}
+
+function closestAttr(el, attr) {
+  let cur = el;
+  while (cur) {
+    const val = cur.getAttribute?.(attr);
+    if (val !== null && val !== undefined) return { el: cur, val };
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+function setSseStatus(state) {
+  const info = sseStatusInfo(state);
+  const el = document.getElementById("sseStatus");
+  if (el) {
+    el.className = `sse-status ${info.cls}`;
+    el.title = `SSE: ${info.label}`;
+  }
+  const lbl = document.getElementById("sseLabel");
+  if (lbl) lbl.textContent = info.label;
+}
+
+function renderEnvBadge() {
+  const el = document.getElementById("envBadge");
+  if (!el) return;
+  if (stablePort === null) {
+    el.className = "env-badge";
+    el.textContent = "";
+    return;
+  }
+  const env = envBadge(location.port, stablePort, sandboxBoard);
+  el.className = `env-badge ${env.cls}`;
+  el.textContent = env.label;
+}
+
+let tokenDialogState = null;
+
+function setSignedOutBanner(visible) {
+  signedOut = visible;
+  const banner = document.getElementById("signInBanner");
+  if (banner) banner.hidden = !visible;
+}
+
+/**
+ * Opens the in-page modal token dialog (replacing window.prompt) for either the human or owner token.
+ * Always settles on Submit, Cancel, or Esc/close, and clears the input immediately on exit.
+ * @param {"human" | "owner"} mode
+ * @returns {Promise<string | null>} trimmed token, or null when cancelled/dismissed
+ */
+function openTokenDialog(mode) {
+  if (tokenDialogState && tokenDialogState.mode === mode) return tokenDialogState.promise;
+  if (tokenDialogState) {
+    const prev = tokenDialogState;
+    tokenDialogState = null;
+    prev.resolve(null);
+  }
+  const dlg = document.getElementById("tokenDialog");
+  const title = document.getElementById("tokenDialogTitle");
+  const label = document.getElementById("tokenDialogLabel");
+  const hint = document.getElementById("tokenDialogHint");
+  const input = document.getElementById("tokenInput");
+  const err = document.getElementById("tokenError");
+  const submitBtn = document.getElementById("tokenSubmit");
+  if (mode === "owner") {
+    title.textContent = "Owner token required";
+    label.textContent = "Owner token";
+    hint.textContent = "This needs the owner token (from `agent-board owner-token init`). Paste it:";
+    submitBtn.textContent = "Continue";
+  } else {
+    title.textContent = "Sign in to Agent Board";
+    label.textContent = "Human token";
+    hint.textContent = "Paste the board's human token: the \"human\" entry in ~/.agent-board/tokens.json";
+    submitBtn.textContent = "Sign in";
+  }
+  input.value = "";
+  err.textContent = "";
+  dlg.returnValue = "";
+  let resolveFn;
+  const promise = new Promise(resolve => { resolveFn = resolve; });
+  tokenDialogState = { mode, resolve: resolveFn, promise };
+  dlg.showModal();
+  input.focus();
+  return promise;
+}
+
+function wireTokenDialog() {
+  const dlg = document.getElementById("tokenDialog");
+  const form = document.getElementById("tokenForm");
+  const input = document.getElementById("tokenInput");
+  const err = document.getElementById("tokenError");
+  const cancelBtn = document.getElementById("tokenCancel");
+  const signInBtn = document.getElementById("signInBtn");
+
+  setSignedOutBanner(false);
+
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (!tokenDialogState) return;
+    const val = String(input.value ?? "").trim();
+    if (!val) {
+      err.textContent = "Paste a token first.";
+      return;
+    }
+    if (tokenDialogState.mode === "human" && val.startsWith("owner-")) {
+      err.textContent = "That's an owner token. Paste the human token from ~/.agent-board/tokens.json instead.";
+      return;
+    }
+    const pending = tokenDialogState;
+    tokenDialogState = null;
+    input.value = "";
+    err.textContent = "";
+    dlg.close("submit");
+    pending.resolve(val);
+  };
+
+  cancelBtn.onclick = () => {
+    input.value = "";
+    err.textContent = "";
+    dlg.close("");
+  };
+
+  dlg.addEventListener("close", () => {
+    input.value = "";
+    err.textContent = "";
+    dlg.returnValue = "";
+    if (tokenDialogState) {
+      const pending = tokenDialogState;
+      tokenDialogState = null;
+      pending.resolve(null);
+    }
+  });
+
+  signInBtn.onclick = promptSignIn;
+}
+
+/**
+ * Asks for the human token and reloads with it; Cancel leaves the page signed out with the banner shown.
+ * @returns {Promise<void>}
+ */
+async function promptSignIn() {
+  askedForToken = false;
+  const humanToken = await openTokenDialog("human");
+  if (!humanToken) {
+    // Cancelled: treat later 401s as already asked, so they fail or park instead of re-prompting.
+    askedForToken = true;
+    setSignedOutBanner(true);
+    return;
+  }
+  localStorage.setItem("board_token", humanToken);
+  location.reload();
+}
+wireTokenDialog();
+
+// Show any failed action instead of failing silently (e.g. a topic over the server's 300-char limit).
+// Skip Not-signed-in cancellations: the in-page #signInBanner already communicates that state.
+window.addEventListener("unhandledrejection", e => {
+  if (e.reason?.notSignedIn) {
+    e.preventDefault?.();
+    return;
+  }
+  alert(`Board error:\n${formatApiError(e.reason)}`);
+});
+
+/**
+ * The error a request fails with when the page has no accepted human token.
+ * @returns {Error} flagged notSignedIn, so the global handler leaves it to the Sign in banner
+ */
+function notSignedInError() {
+  const err = new Error("Not signed in: the board needs the human token from ~/.agent-board/tokens.json.");
+  err.notSignedIn = true;
+  return err;
+}
+
+/**
+ * Calls the board API with this tab's token, asking for the human or owner token when the board needs it.
+ * @param {string} path - API path
+ * @param {object} opt - fetch options
+ * @param {boolean} ownerRetry - true on the one retry after the owner token was pasted
+ * @returns {Promise<any>} the parsed JSON response
+ */
+async function api(path, opt = {}, ownerRetry = false) {
+  const res = await fetch(path, {
+    ...opt,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken || token}`, ...(opt.headers || {}) }
+  });
+  if (res.status === 401 && ownerToken) {
+    // The board refused the pasted owner token (a typo, or it was rotated): forget it, keep the human sign-in.
+    ownerToken = "";
+    throw new Error("The owner token was not accepted, so nothing was changed. Try again and paste the current owner token.");
+  }
+  if (res.status === 401) {
+    // Page load fires several requests at once: ask once, and leave the rest pending. Once the prompt
+    // was cancelled, a user action (any non-GET) fails instead, so its caller's finally re-enables the button.
+    if (askedForToken && signedOut && (opt.method ?? "GET") !== "GET") throw notSignedInError();
+    if (askedForToken) return new Promise(() => {});
+    askedForToken = true;
+    // No built-in default: each install has its own random token. Cancel reveals the in-page Sign in banner.
+    const humanToken = await openTokenDialog("human");
+    if (!humanToken) {
+      setSignedOutBanner(true);
+      throw notSignedInError();
+    }
+    localStorage.setItem("board_token", humanToken);
+    // Reload so the live-update stream, opened at page load with the old token, uses the new one.
+    location.reload();
+    return new Promise(() => {});
+  }
+  if (res.status === 403) {
+    const text = await res.text();
+    let ownerRequired = false;
+    try { ownerRequired = JSON.parse(text).owner_required === true; } catch {}
+    if (!ownerRequired || ownerRetry) throw new Error(text);
+    // Approvals and project changes need the owner token, not the shared human token. Cancel stops, no retry loop.
+    const pasted = await openTokenDialog("owner");
+    if (!pasted) throw new Error(text);
+    ownerToken = pasted;
+    return api(path, opt, true);
+  }
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+function renderFloorBar() {
+  const now = Math.floor(Date.now() / 1000);
+  const live = activeLeases.filter(l => l.expires_at > now);
+  document.getElementById("floorBar").innerHTML = live.map(l => `
+    <span class="floor-pill">
+      <span class="dot"></span>
+      <strong>${esc(l.agent_id)}</strong>
+      <span class="meta">${esc(l.focus_hint)} (${l.expires_at - now}s)</span>
+      <button class="chip" onclick="cancelLease('${esc(l.agent_id)}')" style="padding:1px 6px">✕</button>
+    </span>`).join("");
+}
+
+function renderHoldBar() {
+  const bar = document.getElementById("holdBar");
+  if (!bar) return;
+  if (!activeHold) {
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+  const rem = activeHold.expiresAt - Math.floor(Date.now() / 1000);
+  if (rem <= 0) {
+    activeHold = null;
+    bar.hidden = true;
+    bar.innerHTML = "";
+    return;
+  }
+  bar.hidden = false;
+  bar.innerHTML = `
+    <span class="hold-text">Hold window (estimate): <strong id="holdCountdown" class="hold-countdown" aria-live="off">${esc(fmtCountdown(rem))}</strong> remaining</span>
+    <span>
+      <button type="button" class="chip tap approve-btn" onclick="approvePlan(${activeHold.planId}, '${esc(activeHold.lead)}', this)">Approve now</button>
+      <button type="button" id="holdBtn" class="danger chip tap" onclick="holdPlan('${esc(activeHold.lead)}', this)">Hold @${esc(activeHold.lead)}</button>
+    </span>`;
+}
+
+function tickHoldCountdown() {
+  if (!activeHold) return;
+  const rem = activeHold.expiresAt - Math.floor(Date.now() / 1000);
+  if (rem <= 0) {
+    activeHold = null;
+    const bar = document.getElementById("holdBar");
+    if (bar) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+    }
+    return;
+  }
+  const cd = document.getElementById("holdCountdown");
+  if (cd) cd.textContent = fmtCountdown(rem);
+}
+
+setInterval(() => {
+  renderFloorBar();
+  tickHoldCountdown();
+}, 1000);
+
+function threadCacheKey(t) {
+  return `${t.post_count ?? 0}:${t.last_activity ?? ""}:${t.status ?? ""}`;
+}
+
+function renderThreadItem(t) {
+  const needs = threadNeedsCache.get(t.id)?.needsHuman;
+  const badgeClass = t.status === "done" ? "badge done-badge" : "badge";
+  // Same rule as the budget card: MCP-only boards show spend only on threads that have some.
+  const spend = botsRunning(lastMeta) || Number(t.total_usd) > 0 ? ` · $${Number(t.total_usd).toFixed(3)}` : "";
+  return `
+    <div class="thread ${t.id === activeId ? "active" : ""} ${t.status === "closed" ? "closed" : t.status === "done" ? "done" : ""}" data-action="select-thread" data-thread-id="${esc(t.id)}">
+      <div class="thread-title-row"><strong class="thread-slug">${esc(t.id)}</strong> <span class="${badgeClass}">${esc(t.status)}</span>${needs ? ` <span class="badge needs-human-badge">needs human</span>` : ""}</div>
+      <div class="meta thread-topic-preview">${esc(t.topic)}</div>
+      <div class="meta thread-stats">${t.post_count}/${t.max_posts} posts${spend} ${t.active_leases ? "· ● active" : ""}</div>
+    </div>`;
+}
+
+function renderThreads(list) {
+  const needsCount = list.filter(t => threadNeedsCache.get(t.id)?.needsHuman).length;
+  const filterBtn = document.getElementById("needsHumanFilterBtn");
+  if (filterBtn) {
+    filterBtn.textContent = `Needs Human (${needsCount})`;
+    filterBtn.setAttribute("aria-pressed", filterNeedsHuman ? "true" : "false");
+    filterBtn.className = `chip filter-btn${filterNeedsHuman ? " active" : ""}`;
+  }
+
+  const visible = filterNeedsHuman
+    ? list.filter(t => threadNeedsCache.get(t.id)?.needsHuman)
+    : list;
+
+  const threadsEl = document.getElementById("threads");
+  if (!visible.length && filterNeedsHuman) {
+    threadsEl.innerHTML = `<div class="meta">No threads need human attention.</div>`;
+    return;
+  }
+
+  // Fallback for test harnesses where /api/projects is unmocked: one default group, never collapsed.
+  if (!projectsLoaded) {
+    const open = visible.filter(t => t.status !== "closed");
+    const closed = visible.filter(t => t.status === "closed");
+    const closedHtml = closed.length
+      ? `<details class="closed-group"><summary>Closed (${closed.length})</summary>${closed.map(renderThreadItem).join("")}</details>`
+      : "";
+    threadsEl.innerHTML = open.map(renderThreadItem).join("") + closedHtml;
+    return;
+  }
+
+  const byProject = new Map();
+  for (const p of projectsList) byProject.set(p.id, []);
+  for (const t of visible) {
+    const pid = t.project_id && byProject.has(t.project_id) ? t.project_id : (projectsList[0]?.id ?? "agent-board");
+    if (!byProject.has(pid)) byProject.set(pid, []);
+    byProject.get(pid).push(t);
+  }
+
+  const groups = projectsList.length
+    ? projectsList
+    : [{ id: "agent-board", name: "agent-board", repo_path: "", base_branch: "main", high_risk_files: [] }];
+
+  threadsEl.innerHTML = groups.map(p => {
+    const pThreads = byProject.get(p.id) ?? [];
+    if (filterNeedsHuman && !pThreads.length) return "";
+    const open = pThreads.filter(t => t.status !== "closed");
+    const closed = pThreads.filter(t => t.status === "closed");
+    const groupNeeds = open.filter(t => threadNeedsCache.get(t.id)?.needsHuman).length;
+    const isCollapsed = !filterNeedsHuman && collapsedProjects.has(p.id);
+    const isClosedOpen = expandedClosed.has(p.id);
+    const rollup = isCollapsed && groupNeeds > 0
+      ? `<span class="badge needs-human-badge" title="${groupNeeds} thread(s) need human attention">${groupNeeds} needs human</span>`
+      : "";
+    const closedHtml = closed.length
+      ? `<details class="closed-group" data-project-id="${esc(p.id)}"${isClosedOpen ? " open" : ""}><summary data-action="toggle-closed" data-project-id="${esc(p.id)}">Closed (${closed.length})</summary>${closed.map(renderThreadItem).join("")}</details>`
+      : "";
+    const bodyHtml = isCollapsed
+      ? ""
+      : `<div class="project-threads">${open.map(renderThreadItem).join("")}${closedHtml}${!pThreads.length ? '<div class="meta" style="padding:4px 6px">(No threads)</div>' : ""}</div>`;
+    return `
+      <div class="project-group" data-project-id="${esc(p.id)}">
+        <div class="project-header">
+          <button type="button" class="project-toggle" data-action="toggle-project" data-project-id="${esc(p.id)}" aria-expanded="${!isCollapsed}" title="${esc(p.repo_path || p.name)}">
+            <span class="project-chev">${isCollapsed ? "▸" : "▾"}</span>
+            <span class="project-name">${esc(p.name || p.id)}</span>
+            ${p.name && p.name !== p.id ? `<span class="project-slug">${esc(p.id)}</span>` : ""}
+            ${rollup}
+          </button>
+          <span class="project-actions">
+            <button type="button" class="icon-btn" data-action="new-thread" data-project-id="${esc(p.id)}" title="New thread in ${esc(p.name || p.id)}" aria-label="New thread in ${esc(p.name || p.id)}">+</button>
+            <button type="button" class="icon-btn" data-action="project-settings" data-project-id="${esc(p.id)}" title="Project settings for ${esc(p.name || p.id)}" aria-label="Project settings for ${esc(p.name || p.id)}">⚙</button>
+          </span>
+        </div>
+        ${bodyHtml}
+      </div>`;
+  }).join("");
+}
+
+function clearActiveThreadView() {
+  activeLeases = [];
+  activePosts = [];
+  activeHold = null;
+  renderedThreadId = null;
+  window.showMobileThreads();
+  renderFloorBar();
+  renderHoldBar();
+  document.getElementById("header").innerHTML = `<div class="meta">No threads yet. Create a thread or project to begin.</div>`;
+  document.getElementById("posts").innerHTML = "";
+  document.getElementById("budget").innerHTML = "";
+  document.getElementById("summary").textContent = "";
+  document.getElementById("briefs").innerHTML = "";
+  document.getElementById("claims").innerHTML = "";
+}
+
+function renderProjectSelectOptions(preferredId) {
+  const field = document.getElementById("ntProjectField");
+  const sel = document.getElementById("ntProject");
+  if (!field || !sel) return;
+  if (!projectsLoaded) {
+    field.hidden = true;
+    sel.innerHTML = "";
+    sel.value = "";
+    return;
+  }
+  field.hidden = false;
+  const current = preferredId ?? sel.value;
+  const activeProj = lastThreadList.find(t => t.id === activeId)?.project_id;
+  const pick = projectsList.some(p => p.id === current)
+    ? current
+    : (projectsList.some(p => p.id === activeProj) ? activeProj : (projectsList[0]?.id ?? ""));
+  sel.innerHTML = projectsList
+    .map(p => `<option value="${esc(p.id)}"${p.id === pick ? " selected" : ""}>${esc(p.name || p.id)}</option>`)
+    .join("");
+  if (pick) sel.value = pick;
+}
+
+async function syncSidebarNeedsHuman(list, skipId) {
+  const tasks = [];
+  for (const t of list) {
+    const key = threadCacheKey(t);
+    if (t.status !== "open") {
+      threadNeedsCache.set(t.id, { key, needsHuman: false, reasons: [] });
+      continue;
+    }
+    if (t.id === skipId) continue;
+    const cached = threadNeedsCache.get(t.id);
+    if (cached && cached.key === key) continue;
+    tasks.push(
+      api(`/api/threads/${t.id}?limit=50`)
+        .then(data => {
+          const status = threadNeedsHuman(data.posts || []);
+          threadNeedsCache.set(t.id, { key, ...status });
+        })
+        .catch(() => {})
+    );
+  }
+  if (tasks.length) await Promise.all(tasks);
+}
+
+async function refreshAll() {
+  const [meta, rawList, rawProjects] = await Promise.all([
+    api("/api/meta"),
+    api("/api/threads"),
+    api("/api/projects").catch(() => null),
+  ]);
+  setSignedOutBanner(false);
+  stablePort = String(meta.stable_port ?? STABLE_PORT);
+  sandboxBoard = Boolean(meta.sandbox);
+  platform = String(meta.platform ?? "");
+  renderEnvBadge();
+  const pickBtn = document.getElementById("npPickBtn");
+  if (pickBtn) pickBtn.hidden = platform !== "darwin";
+
+  if (Array.isArray(rawProjects)) {
+    projectsLoaded = true;
+    projectsList = rawProjects;
+    pruneProjectStorage(new Set(rawProjects.map(p => p.id)));
+  } else {
+    projectsLoaded = false;
+    projectsList = [];
+  }
+
+  const list = sortThreads(rawList);
+  lastThreadList = list;
+  renderProjectSelectOptions();
+  halted = meta.halted;
+  const hb = document.getElementById("haltBtn");
+  hb.textContent = halted ? "RESUME" : "HALT";
+  hb.className = halted ? "" : "danger";
+  hb.title = halted
+    ? "Agents are stopped. Press to let them post again"
+    : "Stop every agent: the board refuses agent posts until you press RESUME";
+
+  const commit = shortCommit(meta.commit);
+  const cb = document.getElementById("commitBadge");
+  if (cb) {
+    cb.textContent = commit.short;
+    cb.title = commit.full;
+  }
+
+  renderAgentStatus(meta);
+  renderCoderOptions(meta.coders ?? []);
+
+  if (activeId && !list.some(t => t.id === activeId)) {
+    activeId = null;
+    renderedThreadId = null;
+    activePosts = [];
+  }
+  if (!activeId && list[0]) activeId = list[0].id; // sorted, so this is the newest open thread
+  renderThreads(list);
+
+  const activeMeta = list.find(t => t.id === activeId);
+  if (!activeId) clearActiveThreadView();
+  await Promise.all([
+    activeId ? loadThread(activeId, activeMeta) : Promise.resolve(),
+    syncSidebarNeedsHuman(list, activeId),
+  ]);
+  renderThreads(list);
+}
+
+/**
+ * Draws the composer's @mention chips. A bot that is configured but not running gets a disabled
+ * chip under a visible "Not running" label, since a disabled button shows no tooltip on touch.
+ * @param {object} meta - the /api/meta response
+ */
+function renderAgentStatus(meta) {
+  lastMeta = meta;
+  const off = new Set(inactiveAgents(meta));
+  const targets = mentionTargets(meta);
+  const live = targets.filter(id => !off.has(id));
+  const idle = targets.filter(id => off.has(id));
+  const liveHtml = live.map(id =>
+    `<button type="button" class="chip" onclick="insertMention('${esc(id)}')">@${esc(id)}</button>`
+  ).join("");
+  const idleHtml = idle.length && botsRunning(meta)
+    ? `<span class="chip-note" title="${esc(NOT_RUNNING_HINT)}">Not running:</span>` + idle.map(id =>
+      `<button type="button" class="chip chip-off" disabled title="@${esc(id)} is set up in agents.json but not running. ${esc(NOT_RUNNING_HINT)}">@${esc(id)}</button>`
+    ).join("")
+    : "";
+  const html = liveHtml + idleHtml;
+  const el = document.getElementById("mentionChips");
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+
+/**
+ * Re-reads /api/meta so the view notices a bot starting or stopping, which sends no SSE event.
+ * Redraws everything on a change, since the brief buttons and summary also depend on it.
+ */
+async function refreshAgentStatus() {
+  if (document.hidden) return;
+  try {
+    const before = agentStatusKey(lastMeta);
+    const meta = await api("/api/meta");
+    if (agentStatusKey(meta) === before) return;
+    refreshAll();
+  } catch {}
+}
+
+/**
+ * Summarizes which bots are running, to tell whether a /api/meta poll changed anything.
+ * @param {object|null} meta
+ * @returns {string}
+ */
+function agentStatusKey(meta) {
+  return `${inactiveAgents(meta).join(",")}|${meta?.compactor_active}|${botsRunning(meta)}`;
+}
+
+async function loadThread(id, threadMeta) {
+  const { thread, project: threadProject, posts, totals, leases, claims, briefs } = await api(`/api/threads/${id}?limit=50`);
+  const project = threadProject ?? projectsList.find(p => p.id === thread.project_id) ?? null;
+  const projectId = project?.id ?? thread.project_id;
+  const scopedClaims = projectId
+    ? await api(`/api/claims?project_id=${encodeURIComponent(projectId)}`).catch(() => null)
+    : null;
+  const displayClaims = Array.isArray(scopedClaims) ? scopedClaims : claims;
+
+  activeLeases = leases || [];
+  renderFloorBar();
+
+  const needsStatus = thread.status === "open"
+    ? threadNeedsHuman(posts || [])
+    : { needsHuman: false, reasons: [] };
+  const key = threadMeta
+    ? threadCacheKey(threadMeta)
+    : `${totals?.post_count ?? (posts || []).length}::${thread.status ?? ""}`;
+  threadNeedsCache.set(id, { key, ...needsStatus });
+
+  activeThread = thread;
+  activeProject = project;
+  activePosts = posts || [];
+  activeHold = thread.status === "open" ? holdWindowState(posts || []) : null;
+  renderHoldBar();
+
+  const isSameThread = renderedThreadId === id;
+  renderHeaderAndPosts(thread, project, activePosts, { preserveScroll: isSameThread });
+  renderedThreadId = id;
+
+  // The server refuses every post to a closed thread, but allows the owner to post on a done thread.
+  const canPost = thread.status !== "closed";
+  const bodyEl = document.getElementById("body");
+  bodyEl.disabled = !canPost;
+  bodyEl.placeholder =
+    thread.status === "open"
+      ? COMPOSER_PLACEHOLDER
+      : thread.status === "done"
+        ? "Add a closing note (thread is done; agents won't reply)..."
+        : "This thread is closed. Reopen it to post.";
+  document.getElementById("sendBtn").disabled = !canPost;
+
+  const pct = Math.min(100, Math.round((totals.post_count / thread.max_posts) * 100));
+  const turnPct = Math.min(100, Math.round((thread.auto_turns / thread.max_auto_turns) * 100));
+  // MCP-only boards spend nothing, so drop the spend figure unless this thread already has some.
+  const bots = botsRunning(lastMeta);
+  const spend = bots || Number(totals.total_usd) > 0
+    ? ` · Spend: $${Number(totals.total_usd).toFixed(3)}/$${thread.max_usd}`
+    : "";
+  document.getElementById("budget").innerHTML = `
+    <div class="meta">Posts: ${totals.post_count}/${thread.max_posts}${spend}</div>
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    <div class="meta">Auto-turns before human check-in: ${thread.auto_turns}/${thread.max_auto_turns}</div>
+    <div class="bar"><div style="width:${turnPct}%;background:var(--warn)"></div></div>`;
+
+  const extendBtn = document.getElementById("extendBtn");
+  extendBtn.textContent = spend ? "Raise limits: +10 posts, +$0.50" : "Raise limits: +10 posts";
+  extendBtn.title = spend
+    ? "Adds 10 posts and $0.50 to this thread's limits, resets the auto-turn count, and reopens the thread if it was closed"
+    : "Adds 10 posts to this thread's limit, resets the auto-turn count, and reopens the thread if it was closed";
+
+  // Only the compactor bot writes a summary: with no bots and no summary, the card is just noise.
+  const hideSummary = !bots && !thread.summary;
+  document.getElementById("summaryHeading").hidden = hideSummary;
+  document.getElementById("summaryCard").hidden = hideSummary;
+  document.getElementById("summary").textContent = thread.summary
+    || (lastMeta?.compactor_active === false
+      ? "(No summary: the optional compactor bot is not running. See \"Full stack with LLM bots\" in the README.)"
+      : "(Not compacted yet)");
+
+  document.getElementById("briefs").innerHTML = (briefs && briefs.length)
+    ? briefs.map(b => {
+      const wtShort = compactWorktreePath(b.worktree, project?.repo_path);
+      return `
+      <div class="brief-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">
+          <strong>${esc(b.agent_id)}</strong>
+          <span class="badge">${esc(b.status)}</span>
+        </div>
+        ${b.worktree ? `<div class="meta"><strong>Worktree:</strong> <code title="${esc(b.worktree)}">${esc(wtShort)}</code></div>` : ""}
+        <div><strong>Done:</strong> ${esc(b.done_when)}</div>
+        <div><strong>Owns:</strong> ${b.owns.map(p => `<code>${esc(p)}</code>`).join(" ") || "(any)"}</div>
+        <div><strong>No-touch:</strong> ${b.must_not_touch.map(p => `<code>${esc(p)}</code>`).join(" ") || "(none)"}</div>
+        ${verifyButtonHtml(b.agent_id)}
+      </div>`;
+    }).join("")
+    : `<div class="inspector-card meta">(No public briefs)</div>`;
+
+  document.getElementById("claims").innerHTML = displayClaims.length
+    ? displayClaims.map(c => {
+      const scope = c.thread_id && c.thread_id !== thread.id ? ` <span class="badge">${esc(c.thread_id)}</span>` : "";
+      return `<div class="claim-item"><code>${esc(c.path)}</code> — ${esc(c.agent_id)}${scope} ${c.note ? `(${esc(c.note)})` : ""}</div>`;
+    }).join("")
+    : "(No file claims)";
+}
+
+/**
+ * Builds a brief card's "Run @verifier" button: absent when no verifier is configured, disabled
+ * with the reason when it is configured but not running.
+ * @param {string} agentId - whose brief the verifier would check
+ * @returns {string}
+ */
+function verifyButtonHtml(agentId) {
+  if (lastMeta && (!lastMeta.has_verifier || !botsRunning(lastMeta))) return "";
+  const off = lastMeta?.verifier_active === false;
+  const attrs = off ? ` disabled title="The verifier bot is not running. ${esc(NOT_RUNNING_HINT)}"` : "";
+  return `<button class="chip" style="margin-top:0.375rem" onclick="triggerVerify('${esc(agentId)}')"${attrs}>Run @verifier${off ? " (not running)" : ""}</button>`;
+}
+
+function postPreviewText(rest) {
+  return String(rest ?? "").replace(/\s+/g, " ").trim();
+}
+
+function renderHeaderAndPosts(thread, project, posts, { preserveScroll = false } = {}) {
+  const mainEl = document.querySelector("main");
+  const postsEl = document.getElementById("posts");
+  const anchor = preserveScroll ? captureScrollAnchor(mainEl, postsEl) : null;
+
+  const isOpen = thread.status === "open";
+  const isDone = thread.status === "done";
+  const statusBtn = isOpen
+    ? `<button type="button" class="thread-status-btn" onclick="closeThread('${esc(thread.id)}')" title="Mark finished: agents can no longer post. Reopen any time.">Close thread</button>`
+    : isDone
+      ? `<button type="button" class="thread-status-btn" onclick="closeThread('${esc(thread.id)}')" title="Archive this finished thread into Closed.">Close thread</button><button type="button" class="thread-status-btn" onclick="reopenThread('${esc(thread.id)}')">Reopen</button>`
+      : `<button type="button" class="thread-status-btn" onclick="reopenThread('${esc(thread.id)}')">Reopen</button>`;
+  const collapsedCount = posts.filter(isPostCollapsed).length;
+  const allCollapsed = posts.length > 0 && collapsedCount === posts.length;
+  const noneCollapsed = collapsedCount === 0;
+  const collapseBtns = posts.length > 0
+    ? `<button type="button" id="collapseAllBtn" class="header-icon-btn thread-collapse-btn" aria-label="Collapse all posts" title="Collapse all posts" onclick="collapseAllPosts()"${allCollapsed ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/></svg></button>`
+      + `<button type="button" id="expandAllBtn" class="header-icon-btn thread-collapse-btn" aria-label="Expand all posts" title="Expand all posts" onclick="expandAllPosts()"${noneCollapsed ? " disabled" : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>`
+    : "";
+  const mobileBackBtn = `<button type="button" id="mobileBackBtn" class="mobile-back-btn" aria-label="Back to threads" onclick="showMobileThreads()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>Threads</button>`;
+  const inspectorOpen = isMobileLayout() ? mobileInspectorOpen : !inspectorCollapsed;
+  const inspectorBtn = `<button type="button" id="inspectorToggleBtn" class="header-icon-btn inspector-toggle-btn" aria-label="Inspector panel" aria-pressed="${inspectorOpen ? "true" : "false"}" aria-expanded="${inspectorOpen ? "true" : "false"}" aria-controls="inspector" title="${inspectorOpen ? "Hide inspector panel" : "Show inspector panel"}" onclick="toggleInspector()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>`;
+  const projectPill = project
+    ? `<span class="badge project-pill" title="${esc(project.repo_path || "")}">${esc(project.name || project.id)} · ${esc(project.base_branch || "main")}</span>`
+    : "";
+  document.getElementById("header").innerHTML = `
+    <div class="thread-header">
+      <h2>${esc(thread.topic)}${isOpen ? "" : isDone ? ` <span class="badge done-badge">done</span>` : ` <span class="badge">closed</span>`}</h2>
+      <div class="thread-header-actions">${mobileBackBtn}${collapseBtns}${inspectorBtn}${statusBtn}</div>
+    </div>
+    <div class="meta" style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">${projectPill}<span>Constraints: ${esc(thread.constraints || "(none)")}</span></div>`;
+
+  const nowMs = Date.now();
+  postsEl.innerHTML = posts.map(p => {
+    if (p.hidden_at != null) {
+      return `<div class="post hidden-post" data-id="${p.id}" data-hidden="true">
+        <span class="post-hidden-label">#${p.id} ${esc(p.author_id)} · hidden</span>
+        <button type="button" class="post-unhide-link" data-post-id="${p.id}" aria-label="Unhide post #${p.id}" onclick="setPostHidden(${p.id}, false, this)">Unhide</button>
+      </div>`;
+    }
+    const cls = p.author_id === "human" ? "human"
+      : p.author_id === "coordinator" ? "coord"
+      : p.author_id === "verifier" ? "verifier"
+      : p.author_id === "monitor" ? "monitor" : "";
+    const isCollapsed = isPostCollapsed(p);
+    const t = fmtTime(p.created_at, nowMs);
+    const timeHtml = t.text
+      ? `<time class="post-time" datetime="${esc(t.iso)}" title="${esc(t.title)}">${esc(t.text)}</time>`
+      : "";
+    const parsed = tagPill(p.body);
+    const isPlan = isPlanPost(p);
+    const isPlanApproved = isPlan
+      && posts.some(q => q.id > p.id && planApprovalClears(q, p.id));
+    const approveHtml = isPlan
+      ? `<button type="button" class="chip approve-btn${isPlanApproved ? " approved" : ""}" data-plan-id="${p.id}" aria-label="${isPlanApproved ? `Plan #${p.id} approved` : `Approve plan #${p.id}`}" title="${isPlanApproved ? `Plan #${p.id} already approved` : `Approve plan #${p.id}`}" onclick="approvePlan(${p.id}, '${esc(p.author_id)}', this)"${thread.status !== "open" || isPlanApproved ? " disabled" : ""}>${isPlanApproved ? "Approved" : "Approve"}</button>`
+      : "";
+    let ideaHtml = "";
+    if (p.idea?.status === "done") {
+      const doneBadge = p.idea.sha
+        ? `<span class="idea-done" title="Done in ${esc(p.idea.sha)}">✅ ${esc(String(p.idea.sha).slice(0, 7))}</span>`
+        : `<span class="idea-done" title="Done">✅ Done</span>`;
+      ideaHtml = `${doneBadge}<button type="button" class="chip idea-reopen-btn" data-idea-id="${p.id}" aria-label="Reopen idea #${p.id}" onclick="reopenIdea(${p.id}, this)">Reopen</button>`;
+    } else if (p.idea?.status === "open") {
+      ideaHtml = `<button type="button" class="chip idea-close-btn" data-idea-id="${p.id}" aria-label="Close idea #${p.id}" onclick="openCloseIdeaDialog(${p.id})">Close idea</button>`;
+    }
+    const hideBtn = `<button type="button" class="chip post-hide-btn" data-post-id="${p.id}" aria-label="Hide post #${p.id}" title="Hide post" onclick="setPostHidden(${p.id}, true, this)">Hide</button>`;
+    const toggleBtn = `<button type="button" class="post-toggle" data-post-id="${p.id}" aria-expanded="${isCollapsed ? "false" : "true"}" aria-controls="post-body-${p.id}" aria-label="${isCollapsed ? "Expand" : "Collapse"} post #${p.id}" title="${isCollapsed ? "Expand post" : "Collapse post"}" onclick="togglePostCollapse(${p.id})">${isCollapsed ? "▸" : "▾"}</button>`;
+    const formattedRest = formatPostBody(parsed.rest);
+    const bodyHtml = isCollapsed
+      ? `<div class="post-preview" onclick="togglePostCollapse(${p.id})" title="Click to expand">${parsed.pillHtml}<span class="post-preview-text">${esc(postPreviewText(parsed.rest))}</span></div><div id="post-body-${p.id}" class="post-body" data-post-id="${p.id}" hidden="until-found"><div>${parsed.pillHtml}${formattedRest}</div></div>`
+      : `<div id="post-body-${p.id}" class="post-body" data-post-id="${p.id}">${parsed.pillHtml}${formattedRest}</div>`;
+    const ideaClosedCls = p.idea?.status === "done" ? " idea-closed" : "";
+    return `<div class="post ${cls}${isCollapsed ? " collapsed" : ""}${ideaClosedCls}" data-id="${p.id}">
+      <div class="meta post-meta">
+        ${toggleBtn}
+        <span><strong>#${p.id} ${esc(p.author_id)}</strong><span class="badge">${esc(p.stance)}</span>
+        ${p.model ? `· ${esc(p.model)}` : ""} ${p.cost_usd ? `· $${Number(p.cost_usd).toFixed(4)}` : ""}</span>
+        ${approveHtml}
+        ${ideaHtml}
+        ${hideBtn}
+        ${timeHtml}
+      </div>
+      ${bodyHtml}
+    </div>`;
+  }).join("");
+
+  if (mainEl) {
+    if (preserveScroll) restoreScrollAnchor(mainEl, postsEl, anchor);
+    else mainEl.scrollTop = 0;
+  }
+}
+
+window.togglePostCollapse = postId => {
+  const post = activePosts.find(p => String(p.id) === String(postId)) ?? { id: postId };
+  setPostCollapsed(post, !isPostCollapsed(post));
+  writePostCollapseState();
+  if (activeThread) renderHeaderAndPosts(activeThread, activeProject, activePosts, { preserveScroll: true });
+};
+
+window.collapseAllPosts = () => {
+  if (!activePosts.length) return;
+  for (const p of activePosts) {
+    if (p.hidden_at != null) continue;
+    setPostCollapsed(p, true);
+  }
+  writePostCollapseState();
+  if (activeThread) renderHeaderAndPosts(activeThread, activeProject, activePosts, { preserveScroll: true });
+};
+
+window.expandAllPosts = () => {
+  if (!activePosts.length) return;
+  for (const p of activePosts) {
+    if (p.hidden_at != null) continue;
+    setPostCollapsed(p, false);
+  }
+  writePostCollapseState();
+  if (activeThread) renderHeaderAndPosts(activeThread, activeProject, activePosts, { preserveScroll: true });
+};
+
+window.setPostHidden = async (postId, hidden, btn) => {
+  if (inFlightHide.has(postId)) return;
+  inFlightHide.add(postId);
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api(`/api/posts/${postId}/hide`, {
+      method: "POST",
+      body: JSON.stringify({ hidden }),
+    });
+    const post = activePosts.find(p => String(p.id) === String(postId));
+    if (post) {
+      post.hidden_at = res?.hidden_at ?? (hidden ? Math.floor(Date.now() / 1000) : null);
+      if (activeThread) renderHeaderAndPosts(activeThread, activeProject, activePosts, { preserveScroll: true });
+    }
+    refreshAll();
+  } catch (err) {
+    if (btn) btn.disabled = false;
+    if (!err?.notSignedIn) alert(formatApiError(err));
+  } finally {
+    inFlightHide.delete(postId);
+  }
+};
+
+document.getElementById("posts")?.addEventListener?.("beforematch", e => {
+  const postId = e?.target?.getAttribute?.("data-post-id");
+  const post = activePosts.find(p => String(p.id) === postId);
+  if (!post || !isPostCollapsed(post)) return;
+  setPostCollapsed(post, false);
+  writePostCollapseState();
+  if (activeThread) renderHeaderAndPosts(activeThread, activeProject, activePosts, { preserveScroll: true });
+});
+
+window.openCloseIdeaDialog = postId => {
+  closeIdeaPostId = postId;
+  const post = activePosts.find(p => p.id === postId);
+  const parsed = post ? tagPill(post.body) : { rest: "" };
+  const rawPreview = postPreviewText(parsed.rest);
+  const preview = rawPreview.length > 140 ? `${rawPreview.slice(0, 140)}…` : rawPreview;
+  document.getElementById("ciPreview").textContent = preview ? `#${postId} — ${preview}` : `Idea #${postId}`;
+  document.getElementById("ciSha").value = "";
+  document.getElementById("ciError").textContent = "";
+  document.getElementById("closeIdeaDialog").showModal();
+};
+
+window.reopenIdea = async (postId, btn) => {
+  if (inFlightIdea.has(postId)) return;
+  inFlightIdea.add(postId);
+  if (btn) btn.disabled = true;
+  try {
+    await api(`/api/posts/${postId}/idea`, {
+      method: "POST",
+      body: JSON.stringify({ status: "open" }),
+    });
+    refreshAll();
+  } catch (err) {
+    if (btn) btn.disabled = false;
+    alert(formatApiError(err));
+  } finally {
+    inFlightIdea.delete(postId);
+  }
+};
+
+document.getElementById("ciCancel").onclick = () => {
+  document.getElementById("closeIdeaDialog").close();
+  document.getElementById("closeIdeaForm").reset();
+  document.getElementById("ciError").textContent = "";
+  closeIdeaPostId = null;
+};
+
+document.getElementById("closeIdeaForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!closeIdeaPostId) return;
+  const sha = String(document.getElementById("ciSha").value ?? "").trim();
+  const errorEl = document.getElementById("ciError");
+  const submitBtn = document.getElementById("ciSubmit");
+  errorEl.textContent = "";
+  submitBtn.disabled = true;
+  try {
+    const payload = sha ? { status: "done", sha } : { status: "done" };
+    await api(`/api/posts/${closeIdeaPostId}/idea`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    errorEl.textContent = formatApiError(err);
+    return;
+  } finally {
+    submitBtn.disabled = false;
+  }
+  document.getElementById("closeIdeaDialog").close();
+  document.getElementById("closeIdeaForm").reset();
+  closeIdeaPostId = null;
+  refreshAll();
+};
+
+if (typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)) {
+  const outside = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  for (const dialog of document.querySelectorAll?.('dialog[closedby="any"]') || []) {
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", e => { pressedOutside = outside(e, dialog); });
+    dialog.addEventListener("pointerup", e => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+  }
+}
+
+window.selectThread = id => { activeId = id; window.showMobileThread(); refreshAll(); };
+window.toggleProject = id => {
+  if (!id) return;
+  if (collapsedProjects.has(id)) collapsedProjects.delete(id);
+  else collapsedProjects.add(id);
+  writeStoredSet(COLLAPSED_PROJECTS_KEY, collapsedProjects);
+  renderThreads(lastThreadList);
+};
+window.openNewThreadForProject = projectId => {
+  renderProjectSelectOptions(projectId);
+  handleNewThreadInput();
+  const dlg = document.getElementById("newThreadDialog");
+  dlg.showModal();
+  dlg.scrollTop = 0;
+};
+window.insertMention = id => {
+  const el = document.getElementById("body");
+  el.value = (el.value ? el.value + " " : "") + `@${id} `;
+  el.focus();
+};
+/**
+ * Puts `[approved] plan #N @lead` or `[hold] @lead` at the start of the composer, replacing any
+ * leading tag already there, and sets the matching stance. It never posts on its own.
+ * @param {"approved" | "hold"} kind
+ */
+window.insertTag = kind => {
+  const actions = composerQuickActions(activePosts);
+  const text = actions[kind];
+  if (!text) return;
+  const el = document.getElementById("body");
+  // Replace only a prefix a chip inserted, so the owner's own leading @mentions survive.
+  let rest = String(el.value ?? "").trimStart();
+  const prefix = [actions.approved, actions.hold].find(p => rest.startsWith(p));
+  if (prefix) rest = rest.slice(prefix.length);
+  rest = rest.trim();
+  el.value = rest ? `${text} ${rest}` : `${text} `;
+  document.getElementById("stance").value = QUICK_TAG_STANCE[kind];
+  el.focus();
+};
+/**
+ * Marks a thread finished. Reversible with reopenThread, so there is no confirm step.
+ * @param {string} id
+ */
+window.closeThread = async id => {
+  await api(`/api/threads/${encodeURIComponent(id)}/close`, { method: "POST" });
+  refreshAll();
+};
+/**
+ * Reopens a closed thread without changing its budget.
+ * @param {string} id
+ */
+window.reopenThread = async id => {
+  await api(`/api/threads/${encodeURIComponent(id)}/reopen`, { method: "POST" });
+  refreshAll();
+};
+window.cancelLease = async agentId => {
+  if (!activeId) return;
+  await api(`/api/threads/${activeId}/floor?agent_id=${encodeURIComponent(agentId)}`, { method: "DELETE" });
+  refreshAll();
+};
+window.triggerVerify = async agentId => {
+  if (!activeId) return;
+  await api(`/api/threads/${activeId}/briefs/${encodeURIComponent(agentId)}/status`, {
+    method: "POST",
+    body: JSON.stringify({ status: "ready_for_verify" })
+  });
+  refreshAll();
+};
+window.approvePlan = async (planId, authorId, btn) => {
+  if (!activeId || inFlightApprove.has(planId)) return;
+  inFlightApprove.add(planId);
+  if (btn) btn.disabled = true;
+  const mention = authorId && !SYSTEM_AUTHORS.has(authorId) ? ` @${authorId}` : "";
+  try {
+    await api("/api/posts", {
+      method: "POST",
+      body: JSON.stringify({
+        thread_id: activeId,
+        stance: "support",
+        body: `[approved] plan #${planId}${mention}`,
+        parent_id: planId,
+      })
+    });
+    await refreshAll();
+  } finally {
+    inFlightApprove.delete(planId);
+    if (btn) btn.disabled = false;
+  }
+};
+window.holdPlan = async (lead, btn) => {
+  if (!activeId || !lead || inFlightHold) return;
+  inFlightHold = true;
+  if (btn) btn.disabled = true;
+  try {
+    await api("/api/posts", {
+      method: "POST",
+      body: JSON.stringify({
+        thread_id: activeId,
+        stance: "challenge",
+        body: `[hold] @${lead}`,
+      })
+    });
+    await refreshAll();
+  } finally {
+    inFlightHold = false;
+    if (btn) btn.disabled = false;
+  }
+};
+
+document.getElementById("needsHumanFilterBtn").onclick = () => {
+  filterNeedsHuman = !filterNeedsHuman;
+  renderThreads(lastThreadList);
+};
+
+document.getElementById("haltBtn").onclick = async () => {
+  await api(halted ? "/api/resume" : "/api/halt", { method: "POST" });
+  refreshAll();
+};
+document.getElementById("extendBtn").onclick = async () => {
+  if (!activeId) return;
+  await api(`/api/threads/${activeId}/extend`, { method: "POST", body: JSON.stringify({ add_posts: 10, add_usd: 0.5 }) });
+  refreshAll();
+};
+/**
+ * Fills the kickoff Lead / Reviewer selects from the configured coders. Rebuilds only when the coder
+ * list changes, so a refresh mid-dialog keeps the owner's picks.
+ * @param {string[]} coders
+ */
+function renderCoderOptions(coders) {
+  const key = coders.join(",");
+  if (key === coderOptionsKey) return;
+  coderOptionsKey = key;
+  // `selected` marks the defaults, so form.reset() after a create restores distinct picks.
+  const options = pick => coders
+    .map(id => `<option value="${esc(id)}"${id === pick ? " selected" : ""}>${esc(id)}</option>`)
+    .join("");
+  const leadDefault = coders[0] ?? "";
+  const reviewerDefault = coders[1] ?? leadDefault;
+  const lead = document.getElementById("ntLead");
+  const reviewer = document.getElementById("ntReviewer");
+  lead.innerHTML = options(leadDefault);
+  reviewer.innerHTML = options(reviewerDefault);
+  lead.value = leadDefault;
+  reviewer.value = reviewerDefault;
+}
+
+/**
+ * Reads the New Thread form fields.
+ * @returns {{id: string, topic: string, constraints: string, turns: string, kickoff: boolean, lead: string, reviewer: string, doneWhen: string}}
+ */
+function readNewThreadForm() {
+  const val = id => document.getElementById(id).value ?? "";
+  return {
+    id: val("ntId"),
+    projectId: val("ntProject"),
+    topic: val("ntTopic"),
+    constraints: val("ntConstraints"),
+    turns: val("ntTurns"),
+    kickoff: Boolean(document.getElementById("ntKickoff").checked),
+    lead: val("ntLead"),
+    reviewer: val("ntReviewer"),
+    doneWhen: val("ntDone"),
+  };
+}
+
+/** Refreshes the topic counter, the kickoff fieldset state and its preview; clears a stale error. */
+function handleNewThreadInput() {
+  const f = readNewThreadForm();
+  const count = document.getElementById("ntTopicCount");
+  count.textContent = `${f.topic.length}/${MAX_TOPIC_LEN}`;
+  count.className = f.topic.length >= MAX_TOPIC_LEN ? "at-limit" : "";
+  document.getElementById("ntKickoffFields").disabled = !f.kickoff;
+  document.getElementById("ntPreview").textContent = kickoffBody({
+    topic: f.topic.trim() || "…",
+    doneWhen: f.doneWhen.trim() || "…",
+    lead: f.lead || "…",
+    reviewer: f.reviewer || "…",
+  });
+  document.getElementById("ntError").textContent = "";
+}
+
+/**
+ * Creates the thread, then posts the kickoff into it. Errors before the thread exists stay inline in the
+ * dialog; if only the kickoff fails, the dialog closes and the kickoff text waits in the composer, since
+ * retrying from the dialog would hit the now-existing slug.
+ * @param {Event} e
+ */
+async function handleNewThreadSubmit(e) {
+  e.preventDefault();
+  const errorEl = document.getElementById("ntError");
+  const result = newThreadPayload(readNewThreadForm(), lastThreadList.map(t => t.id));
+  if (result.error) {
+    errorEl.textContent = result.error;
+    return;
+  }
+
+  const submitBtn = document.getElementById("ntSubmit");
+  submitBtn.disabled = true;
+  try {
+    await api("/api/threads", { method: "POST", body: JSON.stringify(result.thread) });
+  } catch (err) {
+    errorEl.textContent = formatApiError(err);
+    return;
+  } finally {
+    submitBtn.disabled = false;
+  }
+
+  if (result.thread.project_id && collapsedProjects.delete(result.thread.project_id)) {
+    writeStoredSet(COLLAPSED_PROJECTS_KEY, collapsedProjects);
+  }
+  document.getElementById("newThreadDialog").close();
+  document.getElementById("newThreadForm").reset();
+  handleNewThreadInput();
+  activeId = result.thread.id;
+  window.showMobileThread();
+
+  if (result.kickoff) {
+    try {
+      await api("/api/posts", {
+        method: "POST",
+        body: JSON.stringify({ thread_id: activeId, stance: "propose", body: result.kickoff }),
+      });
+    } catch (err) {
+      document.getElementById("body").value = result.kickoff;
+      alert(`Thread created, but the kickoff failed to post:\n${formatApiError(err)}\n\nIt is in the message box; press Post to retry.`);
+    }
+  }
+  refreshAll();
+}
+
+document.getElementById("newBtn").onclick = () => window.openNewThreadForProject();
+document.getElementById("ntCancel").onclick = () => document.getElementById("newThreadDialog").close();
+document.getElementById("ntLead").onchange = () => {
+  // Keep lead and reviewer distinct: picking the reviewer as lead swaps the reviewer to another coder.
+  const lead = document.getElementById("ntLead").value;
+  const reviewer = document.getElementById("ntReviewer");
+  if (reviewer.value !== lead) return;
+  const other = coderOptionsKey.split(",").find(id => id && id !== lead);
+  if (other) reviewer.value = other;
+  handleNewThreadInput();
+};
+document.getElementById("newThreadForm").oninput = handleNewThreadInput;
+document.getElementById("newThreadForm").onsubmit = handleNewThreadSubmit;
+
+// --- Delegated Sidebar Tree Actions ---
+const threadsContainer = document.getElementById("threads");
+if (threadsContainer) {
+  threadsContainer.onclick = e => {
+    const act = closestAttr(e?.target, "data-action");
+    if (!act) return;
+    const pid = act.el.getAttribute?.("data-project-id") ?? "";
+    const tid = act.el.getAttribute?.("data-thread-id") ?? "";
+    if (act.val === "toggle-project") window.toggleProject(pid);
+    else if (act.val === "new-thread") window.openNewThreadForProject(pid);
+    else if (act.val === "project-settings") window.openProjectSettings(pid);
+    else if (act.val === "select-thread" && tid) window.selectThread(tid);
+  };
+  threadsContainer.addEventListener?.("toggle", e => {
+    const details = e?.target;
+    const pid = details?.getAttribute?.("data-project-id");
+    if (!pid || details.tagName !== "DETAILS") return;
+    if (details.open) expandedClosed.add(pid);
+    else expandedClosed.delete(pid);
+    writeStoredSet(EXPANDED_CLOSED_KEY, expandedClosed);
+  }, true);
+}
+
+// --- New Project Dialog & Directory Browser ---
+function parseHighRiskCsv(raw) {
+  return String(raw ?? "").split(",").map(s => s.trim()).filter(Boolean);
+}
+
+function renderInspectBanner(info) {
+  const banner = document.getElementById("npInspectBanner");
+  if (!banner) return;
+  if (!info) {
+    banner.className = "inspect-banner meta";
+    banner.textContent = "Pick or enter a Git repository path.";
+    return;
+  }
+  if (!info.isGitRepo) {
+    banner.className = "inspect-banner inspect-err";
+    banner.textContent = info.error || "Not a Git repository.";
+    return;
+  }
+  if (info.registeredAs) {
+    banner.className = "inspect-banner inspect-warn";
+    banner.textContent = `Already registered as "${info.registeredAs}".`;
+    return;
+  }
+  const wtNote = info.wasWorktree ? ` (worktree resolved to ${info.repoPath})` : "";
+  const guardNote = info.guard === "installed" ? "guard installed"
+    : info.guard === "foreign" ? "foreign pre-commit hook (kept untouched)"
+    : info.guard === "blocked" ? "external core.hooksPath (guard skipped)"
+    : "guard ready to install";
+  banner.className = "inspect-banner inspect-ok";
+  banner.innerHTML = `✓ Git repo · base branch: <code>${esc(info.baseBranch || "main")}</code> · ${esc(guardNote)}${esc(wtNote)}`;
+}
+
+async function inspectProjectPath(rawPath) {
+  const p = String(rawPath ?? "").trim();
+  if (!p) {
+    renderInspectBanner(null);
+    return;
+  }
+  try {
+    const info = await api(`/api/fs/inspect?path=${encodeURIComponent(p)}`);
+    renderInspectBanner(info);
+    if (info.isGitRepo) {
+      if (!npIdEdited && info.suggestedId) document.getElementById("npId").value = info.suggestedId;
+      if (!npNameEdited && info.suggestedName) document.getElementById("npName").value = info.suggestedName;
+      if (!npBaseEdited && info.baseBranch) document.getElementById("npBase").value = info.baseBranch;
+    }
+  } catch (err) {
+    renderInspectBanner({ isGitRepo: false, error: formatApiError(err) });
+  }
+}
+
+async function loadFsDirectory(dir) {
+  const browser = document.getElementById("npBrowser");
+  if (!browser) return;
+  const qs = dir ? `?dir=${encodeURIComponent(dir)}` : "";
+  try {
+    const data = await api(`/api/fs/list${qs}`);
+    currentBrowserDir = data.current || "";
+    const parentBtn = data.parent
+      ? `<button type="button" class="chip" data-fs-action="cd" data-fs-path="${esc(data.parent)}">↑ Up</button>`
+      : "";
+    const useCurrentBtn = `<button type="button" class="chip" data-fs-action="pick" data-fs-path="${esc(currentBrowserDir)}">Select folder</button>`;
+    const entriesHtml = (data.entries || []).map(e => `
+      <button type="button" class="fs-entry" data-fs-action="${e.isGitRepo ? "pick" : "cd"}" data-fs-path="${esc(e.path)}">
+        <span>📁 ${esc(e.name)}</span>
+        <span>${e.isGitRepo ? '<span class="badge">git</span>' : '›'}</span>
+      </button>`).join("") || '<div class="meta">No subfolders.</div>';
+    browser.innerHTML = `
+      <div class="fs-browser-head">
+        <code title="${esc(currentBrowserDir)}">${esc(currentBrowserDir)}</code>
+        <span style="display:flex;gap:4px">${parentBtn}${useCurrentBtn}</span>
+      </div>
+      ${entriesHtml}`;
+  } catch (err) {
+    browser.innerHTML = `<div class="form-error">${esc(formatApiError(err))}</div>`;
+  }
+}
+
+window.showProjectSetupSummary = res => {
+  const formBody = document.getElementById("npFormBody");
+  const summary = document.getElementById("npSummary");
+  if (!formBody || !summary) return;
+  formBody.hidden = true;
+  summary.hidden = false;
+  const s = res.setup || {};
+  const notices = Array.isArray(s.notices) ? s.notices : [];
+  const noticesHtml = notices.length
+    ? `<ul class="notice-list">${notices.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`
+    : "";
+  const excludedLine = s.excluded?.length
+    ? `<div class="meta">Added to <code>.git/info/exclude</code>: ${s.excluded.map(x => `<code>${esc(x)}</code>`).join(", ")}</div>`
+    : "";
+  // The link line points at BOARD.md, so offer it only when this setup created one.
+  const linkSnippet = s.boardMd === "created"
+    ? `<div class="meta" style="margin-top:10px">Optional 1-line link for your repo&#39;s <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</div>
+    <div class="snippet-box">
+      <code id="npSnippetCode">${esc(BOARD_MD_LINK_LINE)}</code>
+      <button type="button" class="chip" data-summary-action="copy">Copy</button>
+    </div>`
+    : "";
+  summary.innerHTML = `
+    <div class="inspect-banner inspect-ok">Registered <strong>${esc(res.project?.name || res.project?.id)}</strong> (<code>${esc(res.project?.repo_path || "")}</code>)</div>
+    <div class="meta" style="margin-bottom:6px">General thread: <code>${esc(res.general_thread_id || "")}</code> · Guard: <code>${esc(s.guard || "skipped")}</code> · BOARD.md: <code>${esc(s.boardMd || "skipped")}</code> · .mcp.json: <code>${esc(s.mcpJson || "skipped")}</code></div>
+    ${excludedLine}
+    ${noticesHtml}
+    ${linkSnippet}
+    <div class="dialog-actions">
+      <button type="button" data-summary-action="done" data-thread-id="${esc(res.general_thread_id || "")}">Done</button>
+    </div>`;
+};
+
+const npSummaryEl = document.getElementById("npSummary");
+if (npSummaryEl) {
+  npSummaryEl.onclick = async e => {
+    const act = closestAttr(e?.target, "data-summary-action");
+    if (!act) return;
+    if (act.val === "copy") {
+      try { await navigator.clipboard?.writeText(BOARD_MD_LINK_LINE); } catch {}
+      act.el.textContent = "Copied";
+    } else if (act.val === "done") {
+      const tid = act.el.getAttribute?.("data-thread-id");
+      document.getElementById("newProjectDialog").close();
+      if (tid) {
+        activeId = tid;
+        window.showMobileThread();
+      }
+      refreshAll();
+    }
+  };
+}
+
+const npBrowserEl = document.getElementById("npBrowser");
+if (npBrowserEl) {
+  npBrowserEl.onclick = async e => {
+    const act = closestAttr(e?.target, "data-fs-action");
+    if (!act) return;
+    const targetPath = act.el.getAttribute?.("data-fs-path") ?? "";
+    if (act.val === "cd") {
+      await loadFsDirectory(targetPath);
+    } else if (act.val === "pick") {
+      document.getElementById("npPath").value = targetPath;
+      npBrowserOpen = false;
+      npBrowserEl.hidden = true;
+      await inspectProjectPath(targetPath);
+    }
+  };
+}
+
+document.getElementById("newProjectBtn").onclick = () => {
+  // Registering needs a signed-in page: ask for the token first instead of opening a form that can only fail.
+  if (signedOut) return promptSignIn();
+  npIdEdited = false; npNameEdited = false; npBaseEdited = false;
+  npBrowserOpen = false;
+  document.getElementById("npBrowser").hidden = true;
+  document.getElementById("npFormBody").hidden = false;
+  document.getElementById("npSummary").hidden = true;
+  document.getElementById("npSummary").innerHTML = "";
+  document.getElementById("npError").textContent = "";
+  document.getElementById("newProjectForm").reset();
+  document.getElementById("npHighRisk").value = DEFAULT_HIGH_RISK_CSV;
+  document.getElementById("npOptGuard").checked = false;
+  document.getElementById("npOptBoardMd").checked = false;
+  document.getElementById("npOptExcludeBoardMd").checked = false;
+  document.getElementById("npOptWriteMcp").checked = false;
+  document.getElementById("npPickBtn").hidden = platform !== "darwin";
+  renderInspectBanner(null);
+  document.getElementById("newProjectDialog").showModal();
+};
+document.getElementById("npCancel").onclick = () => document.getElementById("newProjectDialog").close();
+document.getElementById("npPickBtn").onclick = async () => {
+  const errEl = document.getElementById("npError");
+  errEl.textContent = "";
+  try {
+    const res = await api("/api/fs/pick-folder", { method: "POST" });
+    if (res.cancelled) return;
+    if (res.error) { errEl.textContent = res.error; return; }
+    if (res.path) {
+      document.getElementById("npPath").value = res.path;
+      await inspectProjectPath(res.path);
+    }
+  } catch (err) {
+    errEl.textContent = formatApiError(err);
+  }
+};
+document.getElementById("npBrowseBtn").onclick = async () => {
+  npBrowserOpen = !npBrowserOpen;
+  const el = document.getElementById("npBrowser");
+  el.hidden = !npBrowserOpen;
+  if (npBrowserOpen) await loadFsDirectory(currentBrowserDir || undefined);
+};
+document.getElementById("npId").oninput = () => { npIdEdited = true; document.getElementById("npError").textContent = ""; };
+document.getElementById("npName").oninput = () => { npNameEdited = true; };
+document.getElementById("npBase").oninput = () => { npBaseEdited = true; };
+document.getElementById("npPath").oninput = () => {
+  document.getElementById("npError").textContent = "";
+  clearTimeout(inspectTimer);
+  const v = document.getElementById("npPath").value;
+  inspectTimer = setTimeout(() => inspectProjectPath(v), 250);
+};
+document.getElementById("newProjectForm").onsubmit = async e => {
+  e.preventDefault();
+  const errEl = document.getElementById("npError");
+  const repoPath = document.getElementById("npPath").value.trim();
+  const id = document.getElementById("npId").value.trim();
+  const name = document.getElementById("npName").value.trim();
+  const baseBranch = document.getElementById("npBase").value.trim();
+  const highRisk = parseHighRiskCsv(document.getElementById("npHighRisk").value);
+  if (!repoPath) { errEl.textContent = "Enter or choose a repository folder."; return; }
+  if (!PROJECT_SLUG_RE.test(id)) { errEl.textContent = "Project slug must start with a-z or 0-9 and use only a-z, 0-9, and dashes."; return; }
+  const btn = document.getElementById("npSubmit");
+  btn.disabled = true;
+  try {
+    const res = await api("/api/projects", {
+      method: "POST",
+      body: JSON.stringify({
+        id,
+        name: name || id,
+        repo_path: repoPath,
+        base_branch: baseBranch || undefined,
+        high_risk_files: highRisk.length ? highRisk : undefined,
+        setup: {
+          installGuard: Boolean(document.getElementById("npOptGuard").checked),
+          createBoardMd: Boolean(document.getElementById("npOptBoardMd").checked),
+          excludeBoardMdLocally: Boolean(document.getElementById("npOptExcludeBoardMd").checked),
+          writeMcp: Boolean(document.getElementById("npOptWriteMcp").checked),
+        },
+      }),
+    });
+    window.showProjectSetupSummary(res);
+    refreshAll();
+  } catch (err) {
+    errEl.textContent = formatApiError(err);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// --- Project Settings Dialog ---
+function guardLabel(status) {
+  if (status === "installed") return "installed";
+  if (status === "foreign") return "foreign hook (untouched)";
+  if (status === "blocked") return "blocked (external core.hooksPath)";
+  return "not installed (optional)";
+}
+
+function optionalFileLabel(status) {
+  return status === "present" ? "present" : "not present (optional)";
+}
+
+function renderProjectHealth(status) {
+  const el = document.getElementById("psHealth");
+  if (!el) return;
+  if (!status?.isGitRepo) {
+    el.innerHTML = `<div class="inspect-banner inspect-err">${esc(status?.error || "Repo unavailable")}</div>`;
+    return;
+  }
+  const guardAction = status.guard === "missing"
+    ? `<button type="button" class="chip" data-setup-action="installGuard">Install guard</button>`
+    : (status.guard === "foreign" || status.guard === "blocked"
+      ? `<button type="button" class="chip" data-setup-action="installGuard">Check / Snippet</button>`
+      : "");
+  const boardAction = status.boardMd === "present"
+    ? `<button type="button" class="chip" data-setup-action="updateBoardMd">Update BOARD.md</button>`
+    : `<button type="button" class="chip" data-setup-action="createBoardMd">Create BOARD.md</button>`;
+  const excludeAction = !status.boardMdExcluded
+    ? `<button type="button" class="chip" data-setup-action="excludeBoardMdLocally">Exclude locally</button>`
+    : "";
+  const mcpAction = status.mcpJson === "missing"
+    ? `<button type="button" class="chip" data-setup-action="writeMcp">Write .mcp.json</button>`
+    : "";
+  el.innerHTML = `
+    <div class="health-row">
+      <span><strong>Pre-commit guard:</strong> <code>${esc(guardLabel(status.guard))}</code></span>
+      <span class="health-row-actions">${guardAction}</span>
+    </div>
+    <div class="health-row">
+      <span><strong>BOARD.md:</strong> <code>${esc(optionalFileLabel(status.boardMd))}</code>${status.boardMdExcluded ? " (local-only)" : ""}</span>
+      <span class="health-row-actions">${boardAction}${excludeAction}</span>
+    </div>
+    <div class="health-row">
+      <span><strong>.mcp.json:</strong> <code>${esc(optionalFileLabel(status.mcpJson))}</code>${status.mcpJson !== "present" ? " <span class=\"meta\">(not needed with user-scope MCP)</span>" : ""}</span>
+      <span class="health-row-actions">${mcpAction}</span>
+    </div>`;
+}
+
+window.runProjectSetupAction = async opts => {
+  if (!settingsProjectId) return;
+  if (opts?.updateBoardMd) {
+    const ok = confirm("Update BOARD.md? This overwrites your edits in BOARD.md with the latest template.");
+    if (!ok) return;
+  }
+  const errEl = document.getElementById("psError");
+  errEl.textContent = "";
+  try {
+    const res = await api(`/api/projects/${encodeURIComponent(settingsProjectId)}/setup`, {
+      method: "POST",
+      body: JSON.stringify(opts),
+    });
+    const noticesEl = document.getElementById("psNotices");
+    const notices = Array.isArray(res.notices) ? res.notices : [];
+    if (notices.length) {
+      noticesEl.hidden = false;
+      noticesEl.innerHTML = notices.map(n => `<li>${esc(n)}</li>`).join("");
+    } else {
+      noticesEl.hidden = true;
+      noticesEl.innerHTML = "";
+    }
+    const status = await api(`/api/projects/${encodeURIComponent(settingsProjectId)}/status`);
+    renderProjectHealth(status);
+  } catch (err) {
+    errEl.textContent = formatApiError(err);
+  }
+};
+
+window.removeCurrentProject = async () => {
+  const proj = projectsList.find(p => p.id === settingsProjectId);
+  if (!proj || proj.id === "agent-board") return;
+  const count = Number(proj.open_count ?? 0) + Number(proj.done_count ?? 0) + Number(proj.closed_count ?? 0);
+  const ok = confirm(
+    `Remove "${proj.name || proj.id}" and its ${count} thread(s) from Agent Board?\n\nYour repository files on disk (${proj.repo_path}) are never touched.`
+  );
+  if (!ok) return;
+  try {
+    await api(`/api/projects/${encodeURIComponent(proj.id)}`, { method: "DELETE" });
+    if (lastThreadList.find(t => t.id === activeId)?.project_id === proj.id) {
+      activeId = null;
+      renderedThreadId = null;
+      activePosts = [];
+    }
+    collapsedProjects.delete(proj.id);
+    expandedClosed.delete(proj.id);
+    writeStoredSet(COLLAPSED_PROJECTS_KEY, collapsedProjects);
+    writeStoredSet(EXPANDED_CLOSED_KEY, expandedClosed);
+    document.getElementById("projectSettingsDialog").close();
+    settingsProjectId = null;
+    refreshAll();
+  } catch (err) {
+    document.getElementById("psError").textContent = formatApiError(err);
+  }
+};
+
+window.openProjectSettings = async projectId => {
+  const proj = projectsList.find(p => p.id === projectId);
+  if (!proj) return;
+  settingsProjectId = proj.id;
+  document.getElementById("psMeta").innerHTML = `Slug: <code>${esc(proj.id)}</code> · Repo: <code>${esc(proj.repo_path)}</code>`;
+  document.getElementById("psName").value = proj.name || proj.id;
+  document.getElementById("psBase").value = proj.base_branch || "main";
+  document.getElementById("psHighRisk").value = (proj.high_risk_files || []).join(", ");
+  document.getElementById("psRules").value = proj.rules || "";
+  document.getElementById("psError").textContent = "";
+  const noticesEl = document.getElementById("psNotices");
+  noticesEl.hidden = true;
+  noticesEl.innerHTML = "";
+  const dangerEl = document.getElementById("psDanger");
+  if (proj.id === "agent-board") {
+    dangerEl.hidden = true;
+    dangerEl.innerHTML = "";
+  } else {
+    const count = Number(proj.open_count ?? 0) + Number(proj.done_count ?? 0) + Number(proj.closed_count ?? 0);
+    dangerEl.hidden = false;
+    dangerEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="meta">Removes this project and its ${count} thread(s) from Agent Board. Your repository files on disk are never touched.</span>
+        <button type="button" class="danger" data-ps-action="remove">Remove project</button>
+      </div>`;
+  }
+  document.getElementById("psHealth").textContent = "Loading…";
+  document.getElementById("projectSettingsDialog").showModal();
+  try {
+    const status = await api(`/api/projects/${encodeURIComponent(proj.id)}/status`);
+    renderProjectHealth(status);
+  } catch (err) {
+    document.getElementById("psHealth").textContent = formatApiError(err);
+  }
+};
+
+const psHealthEl = document.getElementById("psHealth");
+if (psHealthEl) {
+  psHealthEl.onclick = e => {
+    const act = closestAttr(e?.target, "data-setup-action");
+    if (act) window.runProjectSetupAction({ [act.val]: true });
+  };
+}
+const psDangerEl = document.getElementById("psDanger");
+if (psDangerEl) {
+  psDangerEl.onclick = e => {
+    const act = closestAttr(e?.target, "data-ps-action");
+    if (act?.val === "remove") window.removeCurrentProject();
+  };
+}
+document.getElementById("psCloseBtn").onclick = () => document.getElementById("projectSettingsDialog").close();
+document.getElementById("projectSettingsForm").onsubmit = async e => {
+  e.preventDefault();
+  if (!settingsProjectId) return;
+  const errEl = document.getElementById("psError");
+  errEl.textContent = "";
+  try {
+    await api(`/api/projects/${encodeURIComponent(settingsProjectId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        name: document.getElementById("psName").value.trim(),
+        base_branch: document.getElementById("psBase").value.trim(),
+        high_risk_files: parseHighRiskCsv(document.getElementById("psHighRisk").value),
+        rules: document.getElementById("psRules").value.trim(),
+      }),
+    });
+    document.getElementById("projectSettingsDialog").close();
+    refreshAll();
+  } catch (err) {
+    errEl.textContent = formatApiError(err);
+  }
+};
+
+// --- Accessible (?) Hint Popovers & Fallbacks ---
+function wireHintPopovers() {
+  if (!document.querySelectorAll || !document.addEventListener) return;
+  const triggers = document.querySelectorAll("[interestfor]");
+  for (const btn of triggers) {
+    const targetId = btn.getAttribute("interestfor");
+    const tip = targetId ? document.getElementById(targetId) : null;
+    if (!tip || tip.getAttribute("popover") !== "hint") continue;
+    if (!tip.hasAttribute("role")) tip.setAttribute("role", "tooltip");
+    if (btn.getAttribute("popovertarget") === targetId && !btn.hasAttribute("aria-expanded")) {
+      btn.setAttribute("aria-expanded", "false");
+    }
+    if (typeof HTMLButtonElement !== "undefined" && !("interestForElement" in HTMLButtonElement.prototype)) {
+      const showTip = () => { try { tip.showPopover?.(); } catch {} };
+      const hideTip = () => { try { if (!tip.matches?.(":focus-within")) tip.hidePopover?.(); } catch {} };
+      btn.addEventListener("mouseenter", showTip);
+      btn.addEventListener("focus", showTip);
+      btn.addEventListener("mouseleave", hideTip);
+      btn.addEventListener("blur", hideTip);
+    }
+  }
+  document.addEventListener("toggle", e => {
+    const tip = e.target;
+    if (!tip?.id || tip.getAttribute?.("popover") !== "hint") return;
+    const open = e.newState === "open";
+    for (const btn of document.querySelectorAll(`[interestfor="${tip.id}"][popovertarget="${tip.id}"]`)) {
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  }, true);
+  document.addEventListener("cancel", e => {
+    const dlg = e.target;
+    if (dlg?.tagName !== "DIALOG" || !dlg.querySelectorAll) return;
+    const openTips = dlg.querySelectorAll('[popover]:is(:popover-open, .\\:popover-open)');
+    if (openTips.length) {
+      e.preventDefault();
+      for (const tip of openTips) { try { tip.hidePopover?.(); } catch {} }
+    }
+  }, true);
+  if (typeof document.createElement === "function") {
+    const probe = document.createElement("div");
+    probe.popover = "hint";
+    if (probe.popover !== "hint") {
+      document.addEventListener("beforetoggle", e => {
+        const t = e.target;
+        const toggletip = t?.getAttribute?.("popover") === "hint"
+          && document.querySelector?.(`[popovertarget="${t.id}"]`);
+        if (e.newState === "open" && toggletip) t.popover = "auto";
+      }, true);
+    }
+  }
+}
+wireHintPopovers();
+
+async function send() {
+  const body = document.getElementById("body").value.trim();
+  if (!body || !activeId) return;
+  await api("/api/posts", {
+    method: "POST",
+    body: JSON.stringify({ thread_id: activeId, stance: document.getElementById("stance").value, body })
+  });
+  document.getElementById("body").value = "";
+  refreshAll();
+}
+
+document.getElementById("sendBtn").onclick = send;
+document.getElementById("body").onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") send(); };
+
+renderEnvBadge();
+setSseStatus("connecting");
+const es = new EventSource(`/api/stream?token=${encodeURIComponent(token)}`);
+es.addEventListener("open", () => {
+  const reconnected = sseHadError;
+  sseHadError = false;
+  setSseStatus("live");
+  if (reconnected) refreshAll();
+});
+es.addEventListener("error", () => {
+  sseHadError = true;
+  const closed = typeof EventSource !== "undefined" && es.readyState === EventSource.CLOSED;
+  setSseStatus(closed ? "disconnected" : "reconnecting");
+});
+for (const ev of ["post", "floor", "thread", "claim", "brief", "halt", "idea"]) {
+  es.addEventListener(ev, () => refreshAll());
+}
+es.addEventListener("project", ev => {
+  try {
+    const data = ev?.data ? JSON.parse(ev.data) : null;
+    if (data?.deleted && data.id) {
+      collapsedProjects.delete(data.id);
+      expandedClosed.delete(data.id);
+      writeStoredSet(COLLAPSED_PROJECTS_KEY, collapsedProjects);
+      writeStoredSet(EXPANDED_CLOSED_KEY, expandedClosed);
+      if (lastThreadList.find(t => t.id === activeId)?.project_id === data.id) {
+        activeId = null;
+        renderedThreadId = null;
+        activePosts = [];
+      }
+    }
+  } catch {}
+  refreshAll();
+});
+refreshAll().catch(e => { if (!e?.notSignedIn) throw e; });
+setInterval(refreshAgentStatus, AGENT_STATUS_POLL_MS);
+</script>
+</body>
+</html>
