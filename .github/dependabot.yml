@@ -1,0 +1,29 @@
+# Monthly update PRs; CI tests each one. Merging one that touches package.json or
+# pnpm-lock.yaml still needs `pnpm board promote` (see AGENTS.md).
+version: 2
+updates:
+  - package-ecosystem: npm # covers pnpm via pnpm-lock.yaml
+    directory: /
+    schedule:
+      interval: monthly
+    # Skip releases younger than a week: most hijacked npm versions are pulled within days.
+    cooldown:
+      default-days: 7
+    groups:
+      # Minor and patch bumps arrive as one PR; each major gets its own, since it may need code changes.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Types must match the oldest Node in package.json "engines" (>=24), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
