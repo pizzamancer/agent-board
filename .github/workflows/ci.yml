@@ -1,13 +1,11 @@
 name: CI
 
 on:
+  # Every push runs, docs included: the doc-link checks live in the test suite, and
+  # Actions minutes (macOS too) are free on public repos.
   push:
     branches: [main]
-    # Docs-only pushes skip CI: macOS minutes bill at 10x. templates/BOARD.md is
-    # re-included because the server loads it. Doc-link checks then run on the next code push.
-    paths: ['**', '!**.md', '!docs/**', 'templates/BOARD.md']
   pull_request:
-    paths: ['**', '!**.md', '!docs/**', 'templates/BOARD.md']
 
 permissions:
   contents: read
