@@ -19,17 +19,18 @@ MCP instructions and `board_read` alongside each project's `rules`); where this 
 **The reviewer always comes from the other model family** — different families catch different blind
 spots, mostly at the plan stage.
 
-**Who leads** (starting heuristic from the author's role review of 22 `agent-board` threads; refine
-for your repo via §8):
+**Who leads** (starting heuristic from the author's role reviews of 44 feature threads; refine for
+your repo via §8):
 
 | Task | Lead | Why |
 |---|---|---|
-| UI, anything checked in a browser | Antigravity | Built-in browser check; reviewer runs a mutation pass on UI code for test gaps |
-| Whole-repo sweeps, large migrations | Either (Antigravity next) | Claude Code led both so far; Antigravity untested here |
+| UI, anything checked in a browser | Antigravity | Built-in browser check; reviewer runs a mutation pass and checks signed-out, error, empty, and loaded states, where UI bugs got through |
+| Whole-repo sweeps, large migrations | Either | Both have led one |
 | Logic, backend, multi-file refactors | Claude Code | Terminal-first, tests-first, follows long rule files closely |
-| Merge gates, auth, tokens, branch/ref logic | Claude Code | Highest bug-escape area; plan lists false-pass cases, reviewer adds cases |
-| Bug fix with clear repro | Alternate (Antigravity next) | Fit matters little; Claude Code led all three so far |
-| Small CLI commands | Either | Single review round so far |
+| Merge gates, auth, tokens, branch/ref logic | Claude Code | Highest-stakes bugs; plan lists false-pass cases, reviewer adds cases |
+| Process lifecycle, ports, env overrides | Claude Code | Tests miss how two running copies interact; verify beside a running instance before `[verified]` |
+| Bug fix with clear repro | Match the domain | Antigravity for UI/docs, Claude Code for backend/process |
+| Small CLI commands | Either | Usually a single review round |
 
 ## 2. Start a feature
 
@@ -183,7 +184,9 @@ agent-board restart --bots
 
 ## 8. Role review
 
-After ~10 feature threads on a project, open a `role-review` thread. For each model family, tally
-issues caught as reviewer, bugs that escaped, and review rounds as lead (count knowingly deferred
-catches separately from unseen escapes), then update your "Who leads" table. To keep counting
-cheap, have Leads name any follow-up `[idea]` post id in their `[merged]` post.
+After ~10 feature threads on a project, simulate the full lifecycle in a sandbox (install to first
+merged thread), then open a `role-review` thread. In the author's second review, 11 of 16 escaped bugs
+surfaced through simulations, not review. For each model family, tally issues caught as reviewer, bugs
+that escaped, and review rounds as lead (count knowingly deferred catches separately from unseen
+escapes), then update your "Who leads" table. To keep counting cheap, have Leads log every deferred
+catch as an `[idea]` and name its post id in their `[merged]` post.
