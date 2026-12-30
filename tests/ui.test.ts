@@ -2055,14 +2055,23 @@ function submitTokenDialog(getEl: (id: string) => MockElement, value: string) {
   getEl("tokenForm").dispatchEvent({ type: "submit", preventDefault() {} });
 }
 
-test("HTML markup: sign-in dialog input avoids password-manager persistence and Sign in button has 44px tap target", () => {
+test("HTML markup: sign-in dialog defaults to non-autofill human mode, includes owner autofill username, and Sign in button has 44px tap target", () => {
   assert.match(UI_HTML, /<dialog id="tokenDialog"[^>]*class="modal-dialog"/);
   assert.match(UI_HTML, /id="signInBanner"/);
+  const userTag = UI_HTML.match(/<input[^>]*id="tokenUsername"[^>]*>/)?.[0] ?? "";
+  assert.ok(userTag, "tokenUsername must exist for owner-token password-manager autofill");
+  assert.match(userTag, /\bclass="[^"]*\bsr-only\b/);
+  assert.match(userTag, /name="username"/);
+  assert.match(userTag, /value="agent-board-owner"/);
+  assert.match(userTag, /autocomplete="username"/);
+  assert.match(userTag, /\breadonly\b/);
+  assert.match(userTag, /\bdisabled\b/);
   const inputTag = UI_HTML.match(/<input[^>]*id="tokenInput"[^>]*>/)?.[0] ?? "";
   assert.ok(inputTag, "tokenInput must exist");
   assert.match(inputTag, /type="password"/);
   assert.match(inputTag, /autocomplete="off"/);
-  assert.doesNotMatch(inputTag, /\bname=/, "tokenInput must omit name so password managers don't offer to save the owner token");
+  assert.match(inputTag, /\brequired\b/);
+  assert.doesNotMatch(inputTag, /\bname=/, "tokenInput defaults to human mode without name so password managers don't save the human token");
   const btnTag = UI_HTML.match(/<button[^>]*id="signInBtn"[^>]*>/)?.[0] ?? "";
   assert.ok(btnTag, "signInBtn must exist");
   assert.match(btnTag, /\bclass="[^"]*\btap\b/);
@@ -2087,6 +2096,10 @@ test("owner gate: 403 opens in-page owner dialog, keeps token in memory only, cl
   await ok.flush();
   assert.equal(ok.state.prompts.length, 0, "must use in-page dialog, never window.prompt");
   assert.equal(ok.getEl("tokenDialog").open, true);
+  assert.equal(ok.getEl("tokenUsername").disabled, false, "owner mode enables username input for password-manager autofill");
+  assert.equal(ok.getEl("tokenUsername").value, "agent-board-owner");
+  assert.equal(ok.getEl("tokenInput").getAttribute("name"), "password");
+  assert.equal(ok.getEl("tokenInput").getAttribute("autocomplete"), "current-password");
   assert.match(ok.getEl("tokenDialogHint").textContent, /owner token/i);
   assert.match(ok.getEl("tokenDialogHint").textContent, /agent-board owner-token init/);
   assert.doesNotMatch(ok.getEl("tokenDialogHint").textContent, /pnpm board/);
@@ -2183,6 +2196,9 @@ test("sign-in: concurrent 401s open dialog once, refuse owner- token, save trimm
   assert.ok(requests >= 2, `page load should fire several requests, saw ${requests}`);
   assert.equal(ok.state.prompts.length, 0, "never calls window.prompt");
   assert.equal(ok.getEl("tokenDialog").open, true);
+  assert.equal(ok.getEl("tokenUsername").disabled, true, "human mode disables username input so password managers ignore it");
+  assert.equal(ok.getEl("tokenInput").getAttribute("name"), null);
+  assert.equal(ok.getEl("tokenInput").getAttribute("autocomplete"), "off");
   assert.match(ok.getEl("tokenDialogHint").textContent, /human token/i);
 
   // Pasting an owner- token into human sign-in is refused inline and never stored.

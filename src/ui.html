@@ -2310,9 +2310,10 @@ try {
   <dialog id="tokenDialog" class="modal-dialog" aria-labelledby="tokenDialogTitle">
     <form id="tokenForm" novalidate>
       <h1 id="tokenDialogTitle">Sign in to Agent Board</h1>
+      <input id="tokenUsername" class="sr-only" type="text" name="username" value="agent-board-owner" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" readonly tabindex="-1" aria-hidden="true" disabled>
       <div class="field">
         <label id="tokenDialogLabel" for="tokenInput">Human token</label>
-        <input id="tokenInput" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="tokenDialogHint" autofocus>
+        <input id="tokenInput" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-describedby="tokenDialogHint" required autofocus>
         <span id="tokenDialogHint" class="field-hint"></span>
       </div>
       <p id="tokenError" class="form-error" role="alert"></p>
@@ -3136,6 +3137,7 @@ function openTokenDialog(mode) {
   const title = document.getElementById("tokenDialogTitle");
   const label = document.getElementById("tokenDialogLabel");
   const hint = document.getElementById("tokenDialogHint");
+  const usernameInput = document.getElementById("tokenUsername");
   const input = document.getElementById("tokenInput");
   const err = document.getElementById("tokenError");
   const submitBtn = document.getElementById("tokenSubmit");
@@ -3144,11 +3146,22 @@ function openTokenDialog(mode) {
     label.textContent = "Owner token";
     hint.textContent = "This needs the owner token (from `agent-board owner-token init`). Paste it:";
     submitBtn.textContent = "Continue";
+    // Enable password-manager autofill for the owner token with a fixed username so localhost:* entries stay distinct.
+    if (usernameInput) {
+      usernameInput.disabled = false;
+      usernameInput.value = "agent-board-owner";
+    }
+    input.setAttribute("name", "password");
+    input.setAttribute("autocomplete", "current-password");
   } else {
     title.textContent = "Sign in to Agent Board";
     label.textContent = "Human token";
     hint.textContent = "Paste the board's human token: the \"human\" entry in ~/.agent-board/tokens.json";
     submitBtn.textContent = "Sign in";
+    // Keep the human token out of password managers (it is already saved in localStorage) so it can't overwrite the owner entry.
+    if (usernameInput) usernameInput.disabled = true;
+    input.removeAttribute("name");
+    input.setAttribute("autocomplete", "off");
   }
   input.value = "";
   err.textContent = "";
